@@ -1,11 +1,22 @@
 #ifndef __LIST_COMPANION_H_
 #define __LIST_COMPANION_H_
 
-#include <electronetsoft/util/types.h>
+#include <electronetsoft/arithmos/adt/list.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+struct list {
+  list_element *elements;
+  list_operations *operations;
+  list_type type;
+  collision_scheme col_scheme;
+  memory_partition elements_memory;
+  uint64_t position;
+  uint64_t capacity;
+  uint64_t hash_key;
+};
 
 status_code list_stretch_capacity(list *, void *);
 status_code list_shrink_capacity(list *, void *);
