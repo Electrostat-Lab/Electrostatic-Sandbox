@@ -86,7 +86,7 @@ status_code list_initialize(list *list) {
     }
     
     if (list->type == CONTIGUOUS_BUFFER) {
-        return init_contiguous_buffer(list);
+        return contiguous_buffer_initialize(list);
     } else if (list->type == LINKED_BUFFER) {
         // NOT IMPLEMENTED YET!
         //return init_linked_buffer(list, elements, table, lifecycle);

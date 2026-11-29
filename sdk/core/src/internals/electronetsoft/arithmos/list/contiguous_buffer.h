@@ -8,10 +8,7 @@
 extern "C" {
 #endif
 
-status_code init_contiguous_buffer(list *list,
-                                   list_element *elements,
-                                   list_operations *table,
-                                   api_lifecycle *lifecycle);
+status_code contiguous_buffer_initialize(list *);
 
 #ifdef __cplusplus
 };

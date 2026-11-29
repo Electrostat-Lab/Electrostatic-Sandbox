@@ -433,7 +433,7 @@ static inline status_code contiguous_buffer_update_buffer_size(list *buffer, uin
     return PASS;
 }
 
-status_code init_contiguous_buffer(list *buffer) {
+status_code contiguous_buffer_initialize(list *buffer) {
     if (rvalue(buffer) == NULL || rvalue(buffer->elements) == NULL ||
         rvalue(buffer->operations) == NULL || buffer->capacity == 0) {
         return EUNDEFINEDBUFFER;
