@@ -260,6 +260,12 @@ static inline status_code contiguous_buffer_iterator(list *buffer,
     if (rvalue(buffer) == NULL || rvalue(callback) == NULL) {
         return EUNDEFINEDBUFFER;
     }
+    if (info.length >= buffer->capacity) {
+        return EBUFFERTURNCATION;
+    }
+    if (info.index >= info.length) {
+        return EBUFFERTURNCATION;
+    }
     status_code __code = PASS;
     for (uint64_t i = info.index; i < info.length; i += info.rate) {
         __code = callback(buffer, (iterator_info) {
