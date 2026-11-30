@@ -260,7 +260,7 @@ static inline status_code contiguous_buffer_iterator(list *buffer,
     if (rvalue(buffer) == NULL || rvalue(callback) == NULL) {
         return EUNDEFINEDBUFFER;
     }
-    if (info.length >= buffer->capacity) {
+    if (info.length > buffer->capacity) {
         return EBUFFERTURNCATION;
     }
     if (info.index >= info.length) {
