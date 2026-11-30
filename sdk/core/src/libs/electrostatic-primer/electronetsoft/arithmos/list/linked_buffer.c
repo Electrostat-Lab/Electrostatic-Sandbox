@@ -2,6 +2,7 @@
 #include <electronetsoft/util/utilities.h>
 #include <electronetsoft/arithmos/adt/list.h>
 #include <electronetsoft/arithmos/list/linked_buffer.h>
+#include <electronetsoft/arithmos/list/list_companion.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

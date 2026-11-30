@@ -8,13 +8,20 @@
 extern "C" {
 #endif
 
+struct map {
+    list *adt;
+    map_operations *operations;
+    map_processors *processors;
+    uint64_t count;
+    map_type type;
+    collision_scheme col_scheme;
+};
+
 typedef struct {
     list_element value;
     uint64_t index;
 } key_element;
 
-status_code init_adt_list(list **, uint64_t);
-status_code de_init_adt_list(list **);
 status_code get_element_by_str_key(list *, const char *, key_element *);
 status_code get_element_by_long_key(list *, uint64_t *, key_element *);
 status_code get_element_by_typed_key(list *, typed_pointer, key_element *);

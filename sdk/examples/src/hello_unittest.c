@@ -25,20 +25,20 @@ int main() {
     list_operations operations = {
     };
     
-    list buffer = {
-        .type = CONTIGUOUS_BUFFER,
-        .operations = &operations,
-        .capacity = 8 << 2
-    };
+    list *buffer = NULL;
 
     // dynamically heap-allocate block for pointers
-    list_element *elements = calloc(buffer.capacity, sizeof(list_element));
+    status_code __code = list_allocate(&buffer, CONTIGUOUS_BUFFER, 
+        ALLOW_DUPLICATES, (8 << 2) + 1);
+    if (PASS != __code) {
+        return __code;
+    }
     
     // automatically stack-allocate a block for the unit test data
     list_element element = {
     };
 
-    status_code __code = init_list(&buffer, elements, &operations, NULL);
+    __code = list_initialize(buffer);
     if (PASS == __code) {
         fprintf(stdout, GREEN "Unit tests buffer init has succeeded!\n" RESET);
     } else {
@@ -54,13 +54,13 @@ int main() {
       .proposition = 0xFFFF,
     };
     
-    status_code _code0 = add_unit_test(&buffer, &test, &element);
+    status_code _code0 = add_unit_test(buffer, &test, &element);
     if (PASS != _code0) {
         fprintf(stderr,
                 RED "Unit tests adding buffer has failed with error = %i\n" RESET, _code0);
     }
 
-    status_code _code1 = assert_test_units(&buffer);
+    status_code _code1 = assert_test_units(buffer);
     if (PASS != _code1) {
         fprintf(stderr,
                 RED "Unit tests assertion dispatch has failed with error = %i\n" RESET, _code1);
@@ -68,13 +68,13 @@ int main() {
 
     printf("Type = %zu\n", element.size);
     
-    status_code _code2 = remove_unit_test(&buffer, &element);
+    status_code _code2 = remove_unit_test(buffer, &element);
     if (PASS != _code2) {
         fprintf(stderr, RED
         "Unit tests removing buffer element has failed with error = %i\n" RESET, _code2 == EUNDEFINEDBUFFER);
     }
 
-    free(buffer.elements);
+    list_deallocate(&buffer);
     
     return 0;
 }

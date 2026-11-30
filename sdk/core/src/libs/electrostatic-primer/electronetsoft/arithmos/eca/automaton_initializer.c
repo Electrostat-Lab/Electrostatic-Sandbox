@@ -1,5 +1,7 @@
+#include "electronetsoft/arithmos/adt/map.h"
 #include "electronetsoft/util/types.h"
 #include <electronetsoft/arithmos/eca/automata.h>
+#include <electronetsoft/arithmos/map/map_companion.h>
 
 static inline status_code __iterator_callback(map *hashmap, map_element *element) {
     element->value = (list_element) {0};
@@ -17,19 +19,14 @@ status_code automaton_init(automaton *machine) {
         return EBUFFER_EXISTS;
     }
 
-    machine->hashmap = calloc(1, sizeof(map));
-    if (NULL == machine->hashmap) {
-        return EUNDEFINEDBUFFER;
-    }
-    machine->hashmap->type = MAP_TYPE_HASHMAP;
-
-    map_operations *table = calloc(1, sizeof(map_operations));
-    if (NULL == table) {
-        return EUNDEFINEDBUFFER;
-    }
-
-    status_code __code = init_map(machine->hashmap, table, NULL);
+    status_code __code = map_allocate(&(machine->hashmap), MAP_TYPE_HASHMAP, NO_DUPLICATES);
     if (PASS != __code) {
+        return __code;
+    }
+
+    __code = map_initialize(machine->hashmap);
+    if (PASS != __code) {
+        map_deallocate(&(machine->hashmap));
         return __code;
     }
 
@@ -55,10 +52,5 @@ status_code automaton_deinit(automaton *machine) {
         return __code;
     }
 
-    __code = deinit_map(machine->hashmap, NULL);
-    if (PASS != __code) {
-        return __code;
-    }
-
-    return PASS;
+    return map_deallocate(&(machine->hashmap));
 }

@@ -2,6 +2,8 @@
 #include <electronetsoft/arithmos/patterns/pattern_matching.h>
 #include <electronetsoft/arithmos/adt/map.h>
 #include <electronetsoft/util/maps/lookup_table_util.h>
+#include <electronetsoft/arithmos/list/list_companion.h>
+#include <electronetsoft/arithmos/map/map_companion.h>
 #include <math.h>
 #include <alloca.h>
 #include <stdint.h>
@@ -196,23 +198,23 @@ status_code find_sigma_locator(text in, text pattern, text_substring *out) {
     // all elements are tested
 
     // initialize a lookup table
-    map hash_map = {
-            .type = MAP_TYPE_HASHMAP,
-            .col_scheme = ALLOW_DUPLICATES
-    };
-    map_operations operations = {0};
-    map_element element = {0};
+    map *hashmap = NULL;
 
-    status_code __code = init_map(&hash_map, &operations, NULL);
+    status_code __code = map_allocate(&hashmap, MAP_TYPE_HASHMAP, ALLOW_DUPLICATES);
     if (PASS != __code) {
-        deinit_map(&hash_map, NULL);
+        return __code;
+    }
+
+    __code = map_initialize(hashmap);
+    if (PASS != __code) {
+        map_deallocate(&hashmap);
         return __code;
     }
 
     char *__keys_buffer = alloca(sizeof(char) * in.length * 2);
     size_t *__indices_buffer = alloca(sizeof(size_t) * in.length);
 
-    __code = lookup_table_init(&hash_map, (lookup_buffer) {
+    __code = lookup_table_init(hashmap, (lookup_buffer) {
             .in = in,
             .pattern = pattern,
             .__indices = __indices_buffer,
@@ -243,13 +245,13 @@ status_code find_sigma_locator(text in, text pattern, text_substring *out) {
     //                                  (m) is the length of the input pattern
     //                                  (d) is the number of duplicates of the first character in the pattern
 
-    __code = __sigma_locate_pattern(&hash_map, in, pattern, out);
+    __code = __sigma_locate_pattern(hashmap, in, pattern, out);
     if (PASS == __code) {
-        return deinit_map(&hash_map, NULL);
+        return map_deallocate(&hashmap);
     }
 
     // postprocessing automata
-    __code = deinit_map(&hash_map, NULL);
+    __code = map_deallocate(&hashmap);
     if (PASS != __code) {
         return __code;
     }

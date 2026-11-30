@@ -24,6 +24,12 @@ status_code list_stretch_capacity(list *buffer, void *caller) {
         return EBUFFERTURNCATION;
     }
 
+    if (LINKED_BUFFER == buffer->type) {
+        // Implement here the linked buffer algorithms for 
+        // list stretch capacity
+        return EINCOMPATTYPE;
+    }
+
     uint64_t old_capacity = buffer->capacity;
 
     status_code __code = buffer->operations->calculate_resize(buffer, 1, 0x02, caller);
@@ -51,6 +57,11 @@ status_code list_shrink_capacity(list *buffer, void *caller) {
     }
     if (0 == buffer->capacity || buffer->capacity < buffer->position) {
         return EBUFFERTURNCATION;
+    }
+    if (LINKED_BUFFER == buffer->type) {
+        // Implement here the linked buffer algorithms for 
+        // list shrink capacity
+        return EINCOMPATTYPE;
     }
     // [shrink the buffer] algorithm
     // in case the [list::capacity] is far away from the 
@@ -89,6 +100,11 @@ status_code list_unsafe_leftshift_items_by_one(list *buffer, uint64_t start) {
     }
     if (0 == buffer->capacity || buffer->capacity < buffer->position) {
         return EBUFFERTURNCATION;
+    }
+
+    if (LINKED_BUFFER == buffer->type) {
+        // Implement here the linked buffer algorithms
+        return EINCOMPATTYPE;
     }
 
     uint64_t n_elements = buffer->position;
