@@ -139,7 +139,7 @@ int main(void)
         {
             printf("ERROR: Could not add an item\n");
             list_deallocate(&myList);
-            return -1;
+            return S_CODE;
         }
     }
 
@@ -170,7 +170,7 @@ int main(void)
     {
         printf("ERROR: Could not add an item\n");
         list_deallocate(&myList);
-        return -1;
+        return S_CODE;
     }
 
     // Update the current buffer position
@@ -200,7 +200,7 @@ int main(void)
     {
         printf("ERROR: Could not insert an item\n");
         list_deallocate(&myList);
-        return -1;
+        return S_CODE;
     }
 
     // update position
@@ -225,7 +225,7 @@ int main(void)
     {
         printf("ERROR: Could not delete an item\n");
         list_deallocate(&myList);
-        return -1;
+        return S_CODE;
     }
 
     // Update position
