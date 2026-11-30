@@ -1,5 +1,6 @@
 #include <electronetsoft/util/types.h>
 #include <electronetsoft/util/maps/lookup_table_util.h>
+#include <electronetsoft/arithmos/map/map_companion.h>
 #include <stddef.h>
 #include <stdio.h>
 

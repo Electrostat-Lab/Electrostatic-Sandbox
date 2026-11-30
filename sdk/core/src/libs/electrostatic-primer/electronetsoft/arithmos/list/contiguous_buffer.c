@@ -234,16 +234,21 @@ static inline status_code contiguous_buffer_remove_by_element(list *buffer, list
     return buffer->operations->remove_by_index(buffer, index);
 }
 
-static inline status_code contiguous_buffer_remove_all(list *list, list_element **elements) {
-    if (rvalue(list) == NULL || rvalue(elements) == NULL) {
+static inline status_code contiguous_buffer_remove_all(list *buffer, list_element *elements, uint64_t n_elements) {
+    if (NULL == buffer || NULL == elements) {
         return EUNDEFINEDBUFFER;
     }
 
-    status_code code0;
-    for (uint64_t i = 0; rvalue(elements[i]) != NULL; i+=1) {
-        code0 = contiguous_buffer_remove_by_element(list, elements[i]);
-        if (PASS != code0) {
-            return code0; // terminate with failure
+    if (0 == n_elements) {
+        return EBUFFERTURNCATION;
+    }
+    
+    status_code __code;
+
+    for (uint64_t i = 0; i < n_elements; i += 1) {
+        __code = contiguous_buffer_remove_by_element(buffer, elements + i);
+        if (PASS != __code) {
+            return __code; // terminate with failure
         }
     }
     return PASS; // success
@@ -254,6 +259,12 @@ static inline status_code contiguous_buffer_iterator(list *buffer,
                                                      status_code (*callback)(list *, iterator_info, list_element *)) {
     if (rvalue(buffer) == NULL || rvalue(callback) == NULL) {
         return EUNDEFINEDBUFFER;
+    }
+    if (info.length > buffer->capacity) {
+        return EBUFFERTURNCATION;
+    }
+    if (info.index >= info.length) {
+        return EBUFFERTURNCATION;
     }
     status_code __code = PASS;
     for (uint64_t i = info.index; i < info.length; i += info.rate) {
@@ -428,41 +439,39 @@ static inline status_code contiguous_buffer_update_buffer_size(list *buffer, uin
     return PASS;
 }
 
-status_code init_contiguous_buffer(list *list, list_element *elements, list_operations *table, api_lifecycle *lifecycle) {
-    if (rvalue(list) == NULL || rvalue(elements) == NULL ||
-        rvalue(table) == NULL || list->capacity == 0) {
+status_code contiguous_buffer_initialize(list *buffer) {
+    if (rvalue(buffer) == NULL || rvalue(buffer->elements) == NULL ||
+        rvalue(buffer->operations) == NULL || buffer->capacity == 0) {
         return EUNDEFINEDBUFFER;
     }
-    
-    table->iterator = &contiguous_buffer_iterator; // tested!
-    table->add = &contiguous_buffer_add; // tested!
-    table->add_all = &contiguous_buffer_add_all; // tested!
-    table->insert = &contiguous_buffer_insert;
-    table->insert_overwrite = &contiguous_buffer_insert_overwrite;
-    table->remove_by_element = &contiguous_buffer_remove_by_element; // tested!
-    table->remove_by_index = &contiguous_buffer_remove_by_index; // tested!
-    table->remove_all = &contiguous_buffer_remove_all; // tested!
-    table->retains_all = NULL;
-    table->contains = &contiguous_buffer_contains; // tested!
-    table->compare = &contiguous_buffer_compare;
-    table->contains_all = &contiguous_buffer_contains_all; // tested!
-    table->calculate_resize = &contiguous_buffer_calculate_resize;
-    table->get = &contiguous_buffer_get; // tested!
-    table->index_of = &contiguous_buffer_indexof; // tested!
-    table->get_start_address = &contiguous_buffer_get_start_address;
-    table->get_end_address = &contiguous_buffer_get_end_address;
-    table->update_buffer_size = &contiguous_buffer_update_buffer_size;
-    table->lifecycle = lifecycle;
+    list_operations *operations = buffer->operations;
+
+    operations->iterator = &contiguous_buffer_iterator; // tested!
+    operations->add = &contiguous_buffer_add; // tested!
+    operations->add_all = &contiguous_buffer_add_all; // tested!
+    operations->insert = &contiguous_buffer_insert;
+    operations->insert_overwrite = &contiguous_buffer_insert_overwrite;
+    operations->remove_by_element = &contiguous_buffer_remove_by_element; // tested!
+    operations->remove_by_index = &contiguous_buffer_remove_by_index; // tested!
+    operations->remove_all = &contiguous_buffer_remove_all; // tested!
+    operations->retains_all = NULL;
+    operations->contains = &contiguous_buffer_contains; // tested!
+    operations->compare = &contiguous_buffer_compare;
+    operations->contains_all = &contiguous_buffer_contains_all; // tested!
+    operations->calculate_resize = &contiguous_buffer_calculate_resize;
+    operations->get = &contiguous_buffer_get; // tested!
+    operations->index_of = &contiguous_buffer_indexof; // tested!
+    operations->get_start_address = &contiguous_buffer_get_start_address;
+    operations->get_end_address = &contiguous_buffer_get_end_address;
+    operations->update_buffer_size = &contiguous_buffer_update_buffer_size;
     // default update buffer size function
 
-    list->operations = table;
-    list->elements = elements;
-    
-    list->position = 0;
+    buffer->operations = operations;
+    buffer->position = 0;
   
-    list->elements_memory = (memory_partition) {
-        .start_address = &(list->elements[0]),
-        .end_address = 0 // this is dynamic and it needs to be updated on each WRITE operation!
+    buffer->elements_memory = (memory_partition) {
+        .start_address = buffer->elements,
+        .end_address = buffer->elements + buffer->capacity // this is dynamic and it needs to be updated on each WRITE operation!
     };
     
     return PASS;

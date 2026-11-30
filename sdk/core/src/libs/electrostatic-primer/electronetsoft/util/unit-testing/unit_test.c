@@ -1,5 +1,6 @@
-#include "electronetsoft/util/types.h"
+#include <electronetsoft/util/types.h>
 #include <electronetsoft/util/unit-testing/unit_test.h>
+#include <electronetsoft/arithmos/list/list_companion.h>
 #include <electronetsoft/util/utilities.h>
 #include <electronetsoft/util/console/colors.h>
 #include <stddef.h>

@@ -63,17 +63,6 @@ struct iterator_info {
   typed_pointer metadata;
 };
 
-struct list {
-  list_element *elements;
-  list_operations *operations;
-  list_type type;
-  collision_scheme col_scheme;
-  memory_partition elements_memory;
-  uint64_t position;
-  uint64_t capacity;
-  uint64_t hash_key;
-};
-
 struct list_operations {
   status_code (*contains)(list *, list_element *);
   status_code (*compare)(list *, list_element *);
@@ -92,15 +81,29 @@ struct list_operations {
   status_code (*remove_by_index)(list *, uint64_t);
   status_code (*contains_all)(list *, list_element *, uint64_t);
   status_code (*add_all)(list *, list_element *, uint64_t);
-  status_code (*remove_all)(list *, list_element **);
-  status_code (*retains_all)(list *, list_element **);
+  status_code (*remove_all)(list *, list_element *, uint64_t);
+  status_code (*retains_all)(list *, list_element *, uint64_t);
   status_code (*get_start_address)(list *, list_element **);
   status_code (*get_end_address)(list *, list_element **);
   api_lifecycle *lifecycle;
 };
 
-status_code init_list(list *, list_element *,
-                                     list_operations *, api_lifecycle *lifecycle);
+status_code list_allocate(list **, list_type, collision_scheme, uint64_t);
+status_code list_deallocate(list **);
+
+status_code list_initialize(list *);
+
+status_code list_set_collision_scheme(list *, collision_scheme);
+status_code list_set_operations(list *, list_operations *);
+
+status_code list_get_collision_scheme(list *, collision_scheme *);
+status_code list_get_position(list *, uint64_t *);
+status_code list_get_capacity(list *, uint64_t *);
+status_code list_get_hashkey(list *, uint64_t *);
+status_code list_get_memory_buffer(list *, memory_partition *);
+status_code list_get_type(list *, list_type *);
+status_code list_get_operations(list *, list_operations **);
+
 
 #ifdef __cplusplus
 }

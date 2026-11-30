@@ -1,4 +1,5 @@
 #include <electronetsoft/arithmos/map/collision_handler.h>
+#include <electronetsoft/arithmos/list/list_companion.h>
 
 status_code no_duplicates_handler(list *buffer, list_element *item, list_element *element) {
     if (NO_DUPLICATES != buffer->col_scheme) {

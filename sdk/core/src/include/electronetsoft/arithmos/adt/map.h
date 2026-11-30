@@ -1,6 +1,7 @@
 #ifndef _MAP_H_
 #define _MAP_H_
 
+#include "electronetsoft/util/types.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -30,15 +31,6 @@ struct map_processors {
                                            list_element *);
 };
 
-struct map {
-    map_operations *operations;
-    map_type type;
-    list *adt;
-    map_processors *processors;
-    uint64_t count;
-    collision_scheme col_scheme;
-};
-
 struct map_operations {
     status_code (*insert)(map *, map_element *);
     status_code (*insert_all)(map *, map_element *, uint64_t);
@@ -47,17 +39,30 @@ struct map_operations {
     status_code (*rehash)(map *, uint64_t);
     status_code (*contains)(map *, typed_pointer);
     status_code (*contains_all)(map *, typed_pointer *, uint64_t);
-    status_code (*get)(map *, typed_pointer key, map_element *);
-    status_code (*get_raw)(map *, typed_pointer key, map_element *);
+    status_code (*get)(map *, typed_pointer, map_element *);
+    status_code (*get_raw)(map *, typed_pointer, map_element *);
+    status_code (*get_lambda_factor)(map *, float *);
     status_code (*iterator)(map *, status_code (*callback)(map *, map_element *));
 };
 
-status_code init_map(map *, map_operations *,
-                                    api_lifecycle *);
+status_code map_allocate(map **, map_type, collision_scheme);
+status_code map_deallocate(map **);
 
-status_code map_get_lambda_factor(map *, float *);
+status_code map_initialize(map *);
+status_code map_get_adt(map *, list **);
 
-status_code deinit_map(map *, api_lifecycle *);
+status_code map_set_collision_scheme(map *, collision_scheme);
+status_code map_set_operations(map *, map_operations *);
+status_code map_set_processors(map *, map_processors *);
+
+status_code map_get_collision_scheme(map *, collision_scheme *);
+status_code map_get_count(map *, uint64_t *);
+status_code map_get_capacity(map *, uint64_t *);
+status_code map_get_hashkey(map *, uint64_t *);
+status_code map_get_memory_buffer(map *, memory_partition *);
+status_code map_get_type(map *, map_type *);
+status_code map_get_operations(map *, map_operations **);
+status_code map_get_processors(map *, map_processors **);
 
 #ifdef __cplusplus
 };

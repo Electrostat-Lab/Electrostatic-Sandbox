@@ -1,12 +1,26 @@
-#include "electronetsoft/util/types.h"
+#include <electronetsoft/util/types.h>
 #include <electronetsoft/arithmos/map/hashmap.h>
 #include <electronetsoft/arithmos/map/collision_handler.h>
 #include <electronetsoft/arithmos/map/map_companion.h>
+#include <electronetsoft/arithmos/list/list_companion.h>
 #include <electronetsoft/arithmos/adt/list.h>
 #include <electronetsoft/util/number/crypto.h>
+#include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+
+static inline status_code hashmap_get_lambda_factor(map *hashmap, float *lambda) {
+    // preprocessing automata -- Input Validation
+    if (NULL == hashmap || NULL == hashmap->adt ||
+        0 == hashmap->adt->capacity) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *lambda = (float) hashmap->count / (float) hashmap->adt->capacity;
+
+    return PASS;
+}
 
 static inline status_code hashmap_on_collision(list *buffer,
                                                uint64_t index,
@@ -69,15 +83,23 @@ static inline status_code hashmap_rehash(map *hashmap, uint64_t capacity) {
     }
 
     list *buffer = hashmap->adt;
-    list *_buffer = NULL;
+    list *new_buffer = NULL;
 
-    status_code __code = init_adt_list(&_buffer, capacity);
+    status_code __code = list_allocate(&new_buffer, CONTIGUOUS_BUFFER, 
+                            hashmap->col_scheme, capacity);
     if (PASS != __code) {
         return __code;
     }
 
-    _buffer->col_scheme = buffer->col_scheme;
-    _buffer->operations->on_collision = &hashmap_on_collision;
+    // Processing and Post automata (initialization phase) -- list initialization
+
+    __code = list_initialize(new_buffer);
+    if (PASS != __code) {
+        return __code;
+    }
+
+    new_buffer->col_scheme = buffer->col_scheme;
+    new_buffer->operations->on_collision = &hashmap_on_collision;
 
     uint64_t hashcode;
     hash_component hasher = {
@@ -87,24 +109,24 @@ static inline status_code hashmap_rehash(map *hashmap, uint64_t capacity) {
 
     for (uint64_t i = 0; i < buffer->capacity; i++) {
         if (ELEMENT_LIST == buffer->elements[i].type) {
-            list *__buffer = buffer->elements[i].data;
-            if (NULL == __buffer->elements) {
+            list *internal_buffer = buffer->elements[i].data;
+            if (NULL == internal_buffer->elements) {
                 continue;
             }
             // use position to track the elements
             // not the capactiy; as the inner chains use
             // contiguous_buffer_add which respects the
             // position
-            for (uint64_t j = 0; j < __buffer->position; j++) {
+            for (uint64_t j = 0; j < internal_buffer->position; j++) {
                 // rehash the key
-                hasher.key = __buffer->elements[j].metadata;
+                hasher.key = internal_buffer->elements[j].metadata;
                 __code = crypto_hashkey_compress64(hasher, capacity);
                 if (PASS != __code) {
                     break;
                 }
                 
                 // reinsert it with the new hash into the new buffer handling the collision again!
-                __code = _buffer->operations->insert(_buffer, (__buffer->elements + j), *hasher.hash);
+                __code = new_buffer->operations->insert(new_buffer, (internal_buffer->elements + j), *hasher.hash);
                 if (PASS != __code) {
                     break;
                 }
@@ -123,7 +145,7 @@ static inline status_code hashmap_rehash(map *hashmap, uint64_t capacity) {
             // deep/physical copy of the data from the
             // old memory to the newly allocated buffer
             // reinsert it
-            __code = _buffer->operations->insert(_buffer, (buffer->elements + i), *hasher.hash);
+            __code = new_buffer->operations->insert(new_buffer, (buffer->elements + i), *hasher.hash);
             if (PASS != __code) {
                 break;
             }
@@ -131,11 +153,11 @@ static inline status_code hashmap_rehash(map *hashmap, uint64_t capacity) {
     }
 
     // post-processing automata -- re-invalidate the internal buffer
-    __code = hashmap_deinit(hashmap, NULL);
+    __code = hashmap_deallocate_internals(hashmap);
     if (PASS != __code) {
         return __code;
     }
-    hashmap->adt = _buffer;
+    hashmap->adt = new_buffer;
 
     if (NULL != hashmap->processors &&
         NULL != hashmap->processors->on_rehash_dispatch) {
@@ -151,6 +173,11 @@ static inline status_code hashmap_insert(map *hashmap,
     if (NULL == hashmap || NULL == hashmap->adt || NULL == element
                 || 0 == hashmap->adt->capacity) {
         return EUNDEFINEDBUFFER;
+    }
+
+    if (NULL == hashmap->adt->operations || 
+            NULL == hashmap->adt->operations->insert) {
+        return INVALID_OP;
     }
 
     if (ELEMENT_MAP_ITEM != element->value.type) {
@@ -176,6 +203,7 @@ static inline status_code hashmap_insert(map *hashmap,
     element->value.size = sizeof(map_element);
     element->value.type = ELEMENT_MAP_ITEM;
     element->value.metadata = element->key;
+
     __code = hashmap->adt->operations->insert(hashmap->adt,
                                         &(element->value), hash_code);
 
@@ -186,7 +214,7 @@ static inline status_code hashmap_insert(map *hashmap,
     hashmap->count += 1;
 
     float lambda_factor = 0.0f;
-    __code = map_get_lambda_factor(hashmap, &lambda_factor);
+    __code = hashmap_get_lambda_factor(hashmap, &lambda_factor);
     if (PASS != __code) {
         return __code;
     }
@@ -223,6 +251,11 @@ static inline status_code hashmap_get_raw(map *hashmap,
         return EUNDEFINEDBUFFER;
     }
 
+    if (NULL == hashmap->adt->operations || 
+            NULL == hashmap->adt->operations->get) {
+        return INVALID_OP;
+    }
+
     // processing automata -- Hashing the key
     uint64_t hash_code = 0;
     hash_component hasher = {
@@ -254,6 +287,11 @@ static inline status_code hashmap_get(map *hashmap,
     if (NULL == hashmap || NULL == hashmap->adt ||
             0 == hashmap->adt->capacity || NULL == out) {
         return EUNDEFINEDBUFFER;
+    }
+
+    if (NULL == hashmap->adt->operations || 
+            NULL == hashmap->adt->operations->get) {
+        return INVALID_OP;
     }
 
     // processing automata -- Hashing the key
@@ -310,6 +348,7 @@ static inline status_code __hashmap_remove(map *hashmap, hash_component hasher) 
                 0 == hashmap->adt->capacity) {
         return EUNDEFINEDBUFFER;
     }
+
     // processing automata -- Hashing the key
 
     status_code __code;
@@ -333,6 +372,10 @@ static inline status_code __hashmap_remove(map *hashmap, hash_component hasher) 
                                     &__key_element);
         if (PASS != __code) {
             return __code;
+        }
+
+        if (NULL == buffer->operations || NULL == buffer->operations->remove_by_index) {
+            return INVALID_OP;
         }
 
         __code = buffer->operations->remove_by_index(buffer, __key_element.index);
@@ -487,37 +530,21 @@ status_code hashmap_iterator(map *hashmap,
     return PASS;
 }
 
-status_code map_get_lambda_factor(map *hashmap, float *lambda) {
-    // preprocessing automata -- Input Validation
-    if (NULL == hashmap || NULL == hashmap->adt ||
-        0 == hashmap->adt->capacity) {
+status_code hashmap_initialize(map *hashmap) {
+    if (NULL == hashmap || NULL == hashmap->adt 
+        || NULL == hashmap->adt->elements || NULL == hashmap->operations) {
         return EUNDEFINEDBUFFER;
     }
 
-    *lambda = (float) hashmap->count / (float) hashmap->adt->capacity;
-
-    return PASS;
-}
-
-status_code hashmap_init_capacity(map *hashmap, uint64_t limit, map_operations *operations,
-                               api_lifecycle *lifecycle) {
-    if (NULL == hashmap || NULL == operations) {
-        return EUNDEFINEDBUFFER;
-    }
-
-    // preprocessing automata -- ADT allocation and initialization
-    list *buffer = NULL;
-    status_code __code = init_adt_list(&buffer, limit);
-
-    if (PASS != __code) {
-        return __code;
+    if (0 == hashmap->adt->capacity) {
+        return EBUFFERTURNCATION;
     }
 
     // processing automata -- HASHMap allocation and initialization
-    hashmap->adt = buffer;
-    buffer->col_scheme = hashmap->col_scheme;
+    // hashmap->adt = buffer;
+    // buffer->col_scheme = hashmap->col_scheme;
     hashmap->type = MAP_TYPE_HASHMAP;
-    hashmap->operations = operations;
+    map_operations *operations = hashmap->operations;
 
     operations->insert = &hashmap_insert;
     operations->insert_all = &hashmap_insert_all;
@@ -527,6 +554,7 @@ status_code hashmap_init_capacity(map *hashmap, uint64_t limit, map_operations *
     operations->contains_all = &hashmap_contains_all;
     operations->get = &hashmap_get;
     operations->get_raw = &hashmap_get_raw;
+    operations->get_lambda_factor = &hashmap_get_lambda_factor;
     operations->remove = &hashmap_remove;
     operations->remove_all = &hashmap_remove_all;
 
@@ -538,18 +566,36 @@ status_code hashmap_init_capacity(map *hashmap, uint64_t limit, map_operations *
     return PASS;
 }
 
-status_code hashmap_init(map *hashmap, map_operations *table,
-                         api_lifecycle *lifecycle) {
-    return hashmap_init_capacity(hashmap, (1024 << 2) + 1, table, lifecycle);
+status_code hashmap_allocate_internals(map *hashmap, collision_scheme col_scheme) {
+    if (NULL == hashmap) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    if (0 < hashmap->count || 
+            NULL != hashmap->adt) {
+        return EBUFFER_EXISTS;
+    }
+
+    status_code __code = list_allocate(&(hashmap->adt), CONTIGUOUS_BUFFER, col_scheme, 
+                                    (1024 << 2) + 1);
+    if (PASS != __code) {
+        fprintf(stderr, 
+    "map::map_allocate: failed to allocate the internal buffer (errno = %s)\n", 
+            strerror(errno));
+        return __code;
+    }
+
+    hashmap->adt->col_scheme = col_scheme;
+    return list_initialize(hashmap->adt);
 }
 
-status_code hashmap_deinit(map *hashmap,
-                           api_lifecycle *lifecycle) {
+status_code hashmap_deallocate_internals(map *hashmap) {
     if (NULL == hashmap || NULL == hashmap->adt) {
-        if (NULL != lifecycle && NULL != lifecycle->on_operation_failed) {
-            lifecycle->on_operation_failed(&hashmap_deinit, hashmap, EUNDEFINEDBUFFER);
-        }
         return EUNDEFINEDBUFFER;
+    }
+
+    if (0 == hashmap->count || 0 == hashmap->adt->capacity) {
+        return EBUFFERTURNCATION;
     }
 
     if (NULL != hashmap->processors &&
@@ -558,14 +604,18 @@ status_code hashmap_deinit(map *hashmap,
     }
 
     // fetch mainstream buffer
-    status_code __code = de_init_adt_list(&(hashmap->adt));
-    if (PASS != __code) {
-        return __code;
+    status_code __code;
+    list *buffer = hashmap->adt;
+    for (uint64_t i = 0; i < buffer->capacity; i++) {
+        if (ELEMENT_LIST != buffer->elements[i].type) {
+            continue;
+        }
+        list *__buffer = buffer->elements[i].data;
+        __code = list_deallocate(&__buffer);
+        if (PASS != __code) {
+            return list_deallocate(&buffer);
+        }
     }
 
-    if (NULL != lifecycle && NULL != lifecycle->on_operation_succeeded) {
-        lifecycle->on_operation_succeeded(&hashmap_deinit, hashmap);
-    }
-
-    return PASS;
+    return list_deallocate(&(hashmap->adt));
 }

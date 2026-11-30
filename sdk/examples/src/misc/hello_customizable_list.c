@@ -46,6 +46,8 @@ in "list.h" header file
 
 */
 
+#include "electronetsoft/util/types.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,19 +55,22 @@ in "list.h" header file
 #include <electronetsoft/arithmos/adt/list.h>
 
 #define MY_INITIAL_CAPACITY 10
-
-static void printListValues(list userList) // for debugging
+ 
+static inline status_code printListValues(list *userList, 
+                            iterator_info info, 
+                            list_element *current)
 {
-    for (int i = 0; i < userList.position; i++)
-    {
-        // In order to get the data: dereference (list_elements *) by array index
-        //                        -> access data pointer by using "."
-        //                        -> cast (data) generic pointer to (int *)
-        //                        -> dereference (data) using "*"
-        printf("Element %d : %d\n", i, *(int *)(userList.elements[i].data));
+    // for debugging
+    // In order to get the data: dereference (list_elements *) by array index
+    //                        -> access data pointer by using "."
+    //                        -> cast (data) generic pointer to (int *)
+    //                        -> dereference (data) using "*"
+    if (NULL == current->data) {
+        return PASS;
     }
-
+    printf("Element %lu : %d\n", info.index, *(int *)(current->data));
     printf("========================================\n");
+    return PASS;
 }
 
 int main(void)
@@ -80,64 +85,101 @@ int main(void)
         myData[i].data = &values[i];
     }
 
-    // STEP 1) Declare the list and initialize its operations
-    list myList = {0};
-    list_operations operations = {0};
-    myList.type = CONTIGUOUS_BUFFER; // Only initialize, Don't modify after this
-    myList.operations = &operations; // Only initialize, Don't modify after this
-    myList.capacity = MY_INITIAL_CAPACITY; // Only initialize, Don't modify after this
+    // STEP 1) Declare the list pointer, allocate the list and initialize its operations
+    list *myList = NULL;
+    status_code __code = list_allocate(&myList, 
+        CONTIGUOUS_BUFFER, ALLOW_DUPLICATES, MY_INITIAL_CAPACITY);
+    if (PASS != __code) {
+        return __code;
+    }
+    
 
-    // STEP 2 - option A) Allocate memory buffer for the list on Heap
-    myList.elements = calloc(myList.capacity, sizeof(list_element));
-    if (myList.elements == NULL) 
-    {
-        printf("ERROR: Could not allocate the buffer\n");
-        return -1;
+    // STEP 2) initialize the function table operations based on the type
+    __code = list_initialize(myList);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
     }
 
-    // STEP 2 - option B) Use the allocated myData array on Stack
-    // WORK IN PROGRESS!
-
-    // STEP 3) Initialize your list struct
-    status_code init_myList = init_list(&myList, myList.elements, &operations, NULL);
-    if (PASS != init_myList)
-    {
-        printf("ERROR: Could not initialize the buffer\n");
-        free(myList.elements);
-        return -1;
+    // STEP 3) Get List Attributes
+    // Get the allocated and initialized operations pointer
+    list_operations *operations = NULL;
+    __code = list_get_operations(myList, &operations);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
     }
 
+    // Get the current list capacity
+    uint64_t capacity = 0;
+    __code = list_get_capacity(myList, &capacity);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
 
     // Add myData to the allocated list buffer
-    for (int i = 0; i < myList.capacity; i++)
+    for (int i = 0; i < capacity; i++)
     {
-        if (PASS != myList.operations->add(&myList, &myData[i]))
+        if (PASS != operations->add(myList, &myData[i]))
         {
             printf("ERROR: Could not add an item\n");
-            free(myList.elements);
+            list_deallocate(&myList);
             return -1;
         }
     }
 
+    // Get the current buffer position
+    uint64_t position = 0;
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
+
     printf("List initialized with data!\n");
-    printf("Index of next element to be added : [%lu]\n", myList.position);
-    printListValues(myList);
+    printf("Index of next element to be added : [%lu]\n", position);
+    
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
 
     // Add 99 (int on stack) at the end of the list
     int newLast_int = 99;
     list_element newLast_element = {0};
     newLast_element.data = &newLast_int;
 
-    if (PASS != myList.operations->add(&myList, &newLast_element))
+    if (PASS != operations->add(myList, &newLast_element))
     {
         printf("ERROR: Could not add an item\n");
-        free(myList.elements);
+        list_deallocate(&myList);
         return -1;
     }
 
+    // Update the current buffer position
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
+
     printf("Added 99 at the end!\n");
-    printf("Index of next element to be added : [%lu]\n", myList.position);
-    printListValues(myList);
+    printf("Index of next element to be added : [%lu]\n", position);
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
 
     // Insert 67 (int on heap) in the middle
     int *newMid_int = malloc(sizeof(int));
@@ -145,38 +187,73 @@ int main(void)
     list_element newMid_element = {0};
     newMid_element.data = newMid_int;
 
-    if (PASS != myList.operations->insert_overwrite(&myList, &newMid_element, 5))
+    if (PASS != operations->insert_overwrite(myList, &newMid_element, 5))
     {
         printf("ERROR: Could not insert an item\n");
-        free(myList.elements);
+        list_deallocate(&myList);
         return -1;
+    }
+
+    // update position
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
     }
 
     printf("Inserted 67 in index 5!\n");
-    printf("Index of next element to be added : [%lu]\n", myList.position);
-    printListValues(myList);
+    printf("Index of next element to be added : [%lu]\n", position);
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
 
     // Delete the second element
-    if (PASS != myList.operations->remove_by_index(&myList, 1))
+    if (PASS != operations->remove_by_index(myList, 1))
     {
         printf("ERROR: Could not delete an item\n");
-        free(myList.elements);
+        list_deallocate(&myList);
         return -1;
     }
 
-    printf("Deleted the second element!\n");
-    printf("Index of next element to be added : [%lu]\n", myList.position);
-    printListValues(myList);
+    // Update position
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
 
-    free(myList.elements);
+    printf("Deleted the second element!\n");
+    printf("Index of next element to be added : [%lu]\n", position);
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
+
+    free(newMid_int);
+    list_deallocate(&myList);
     return 0;
 }
 
 /*
 
 >>> Compiling:
-Go to (cd to) root directory of SDK before compiling
-Copy this line and paste in your terminal:
-./helper-scripts/ci-cd/test-electrostatic.sh "misc/hello_customizable_list.c" "list"
-
+* Go to (cd to) root directory of SDK before compiling
+* Copy this line and paste in your terminal:
+./helper-scripts/ci-cd/test-electrostatic.sh "misc/hello_customizable_list.c" "hello_customizable_list"
+* Use valgrind mem-check tool:
+valgrind --tool=memcheck --leak-check=full --show-leak-kinds=all --track-origins=yes \
+--track-fds=all --verbose \
+--num-callers=40 --error-exitcode=1 \
+./sdk/examples/cmake-build/linux/x86-64/hello_customizable_list.elf
 */

@@ -1,5 +1,6 @@
 #include <electronetsoft/arithmos/eca/automata.h>
 #include <electronetsoft/util/number/crypto.h>
+#include <electronetsoft/arithmos/map/map_companion.h>
 
 status_code automaton_transit(automaton *machine, automaton_component *comp) {
     if (NULL == comp || NULL == machine) {

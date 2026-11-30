@@ -1,5 +1,6 @@
-#include "electronetsoft/util/types.h"
+#include <electronetsoft/util/types.h>
 #include <electronetsoft/arithmos/map/map_companion.h>
+#include <electronetsoft/arithmos/list/list_companion.h>
 #include <electronetsoft/arithmos/map/collision_handler.h>
 
 status_code init_chain(list *buffer, list_element *header,
@@ -9,8 +10,15 @@ status_code init_chain(list *buffer, list_element *header,
     status_code __code;
 
     list *__separate_chain = NULL;
-    __code = init_adt_list(&__separate_chain, (8 << 2) + 1);
-    if (PASS != __code || NULL == __separate_chain) {
+    __code = list_allocate(&__separate_chain, CONTIGUOUS_BUFFER, 
+                            ALLOW_DUPLICATES, (8 << 2) + 1);
+    if (PASS != __code) {
+        return __code;
+    }
+
+    // Processing and Post automata (initialization phase) -- list initialization
+    __code = list_initialize(__separate_chain);
+    if (PASS != __code) {
         return __code;
     }
 
