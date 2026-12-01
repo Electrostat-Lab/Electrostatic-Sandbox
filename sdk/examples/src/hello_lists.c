@@ -31,12 +31,14 @@ int main() {
     status_code __code = list_allocate(&buffer, CONTIGUOUS_BUFFER, ALLOW_DUPLICATES, 
                                     (8 << 2) + 1);
     if (PASS != __code) {
+        fprintf(stderr, "Failed to allocate: %d\n", __code);
         return __code;
     }
 
     // Preprocessing automata (initialization phase) -- list initialization
     __code = list_initialize(buffer);
     if (PASS != __code) {
+        fprintf(stderr, "Failed to initialize: %d\n", __code);
         list_deallocate(&buffer);
         return __code;
     }
@@ -63,8 +65,8 @@ int main() {
         }
     }
 
-    uint64_t capacity;
-    __code = list_get_capacity(buffer, &capacity);
+    const uint64_t *capacity = NULL;
+    __code = list_get_capacity_address(buffer, &capacity);
     if (PASS != __code) {
         list_deallocate(&buffer);
         return __code;
@@ -74,7 +76,7 @@ int main() {
     __code = operations->iterator(buffer,
                                 (iterator_info) {
                                     .index = 0,
-                                    .length = capacity,
+                                    .length = *capacity,
                                     .rate = 1
                                 }, &iterator_callback);
     if (PASS != __code) {
@@ -93,7 +95,7 @@ int main() {
     __code = operations->iterator(buffer,
                                 (iterator_info) {
                                         .index = 0,
-                                        .length = capacity,
+                                        .length = *capacity,
                                         .rate = 1
                                 }, &iterator_callback);
     if (PASS != __code) {
