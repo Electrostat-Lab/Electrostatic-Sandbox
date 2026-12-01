@@ -19,7 +19,7 @@ struct map_element {
 
 struct map_processors {
     status_code (*on_initialization)(map *);
-    status_code (*on_deinitialization)(map *);
+    status_code (*on_deallocation)(map *);
     status_code (*on_insertion)(map *, map_element *, uint64_t);
     status_code (*on_rehash_dispatch)(map *, list_element *);
     status_code (*on_removal)(map *, list *, uint64_t);
@@ -49,7 +49,7 @@ status_code map_allocate(map **, map_type, collision_scheme);
 status_code map_deallocate(map **);
 
 status_code map_initialize(map *);
-status_code map_get_adt(map *, list **);
+status_code map_get_adt(map *, const list **);
 
 status_code map_set_collision_scheme(map *, collision_scheme);
 status_code map_set_operations(map *, map_operations *);
@@ -59,7 +59,14 @@ status_code map_get_collision_scheme(map *, collision_scheme *);
 status_code map_get_count(map *, uint64_t *);
 status_code map_get_capacity(map *, uint64_t *);
 status_code map_get_hashkey(map *, uint64_t *);
+
+status_code map_get_count_address(map *, const uint64_t **);
+status_code map_get_capacity_address(map *, const uint64_t **);
+status_code map_get_hashkey_address(map *, const uint64_t **);
+
 status_code map_get_memory_buffer(map *, memory_partition *);
+status_code map_get_memory_buffer_address(map *, const memory_partition **);
+
 status_code map_get_type(map *, map_type *);
 status_code map_get_operations(map *, map_operations **);
 status_code map_get_processors(map *, map_processors **);
