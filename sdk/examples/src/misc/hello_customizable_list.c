@@ -42,7 +42,6 @@ in "list.h" header file
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include <electronetsoft/arithmos/adt/list.h>
 #include "electronetsoft/util/types.h"
@@ -101,7 +100,6 @@ int main(void)
     {
         return S_CODE;
     }
-    // P.S: Could be implemented better using struct list instead of its pointer
     
 
     // STEP 2) Initialize the function table operations based on the type
