@@ -49,7 +49,7 @@ extern "C" {
 #endif
 
 struct list_element {
-  void *data;
+  void *data; // Pointer to actual data of type (void *)
   typed_pointer metadata;
   uint64_t size;
   status_code (*compare)(list_element *, list_element *);

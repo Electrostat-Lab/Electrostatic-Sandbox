@@ -18,12 +18,15 @@ extern "C" { // disables C++ Name Mangling
 typedef struct list (list);
 typedef struct iterator_info (iterator_info);
 
+// Type of memory layout used in the list
 typedef enum list_type {
     CONTIGUOUS_BUFFER,
     LINKED_BUFFER
 } list_type;
 
+// The data unit acceptable by the operations of ADT list. It includes a (void *data) pointer to the actual data
 typedef struct list_element (list_element);
+// Function table of ADT list operations
 typedef struct list_operations (list_operations);
 
 // Concretized types for linked buffers
@@ -57,6 +60,7 @@ typedef struct api_lifecycle (api_lifecycle);
 typedef struct typed_pointer (typed_pointer);
 typedef union pointer (pointer);
 
+// Returns a code to the status of operation process
 typedef enum status_code {
     PASS = INT32_MAX,
     EUNDEFINEDBUFFER = INT32_MIN,
@@ -180,6 +184,8 @@ typedef struct json_driver (json_driver);
 typedef struct sqlite_driver (sqlite_driver);
 typedef struct sql_driver (sql_driver);
 
+// Determines how to deal with collisions in the list.
+// ALLOW_DUPLICATES or NO_DUPLICATES
 typedef enum {
     ALLOW_DUPLICATES = (ELEMENT_MAP_ITEM - 1),
     NO_DUPLICATES = (ALLOW_DUPLICATES - 1)
