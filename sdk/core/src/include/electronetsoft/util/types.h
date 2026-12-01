@@ -25,6 +25,7 @@ typedef enum list_type {
 
 typedef struct list_element (list_element);
 typedef struct list_operations (list_operations);
+typedef struct list_processors (list_processors);
 
 // Concretized types for linked buffers
 typedef struct linked_buffer (linked_buffer);
