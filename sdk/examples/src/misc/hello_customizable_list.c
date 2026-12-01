@@ -67,7 +67,7 @@ static status_code printListValues(list *userList, list_operations *ops, uint64_
 
         if (NULL == tmp.data) // Check if selected element is NULL
         {
-            return PASS;
+            continue;
         }
 
         printf("Element %d : %d\n", i, *(int *)(tmp.data)); // Get actual data
