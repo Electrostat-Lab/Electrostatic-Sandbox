@@ -28,10 +28,11 @@
 //              [doubly_linked_buffer - circular_linked_buffer - unrolled_linked_buffer]
 //
 // NB:
-// * the framework uses a [list_element **] rather than a [list_element *]; because
-// it enables navigating the virtual memory buffer using NULL pointer delimiters after
-// allocating memory using `calloc` or using the combination [`malloc` + `memset(buffer, 0)`].
-// * using the [list_element *] only; would require the length to be valid.
+// * Starting from [list *] you declare, the framework allocates a struct list 
+// (incomplete type (you can't access)) and then uses a [list_element *]
+// (livivng inside struct list) as the main pointer that points at the virtual memory buffer
+// of [list_element]s after allocating it using `calloc` or using the combination
+// [`malloc` + `memset(buffer, 0)`].
 
 #ifndef _LIST_H_
 #define _LIST_H_
