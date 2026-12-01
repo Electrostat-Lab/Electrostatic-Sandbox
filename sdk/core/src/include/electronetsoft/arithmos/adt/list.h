@@ -29,10 +29,9 @@
 //
 // NB:
 // * Starting from [list *] you declare, the framework allocates a struct list 
-// (incomplete type (you can't access)) and then uses a [list_element *]
-// (livivng inside struct list) as the main pointer that points at the virtual memory buffer
-// of [list_element]s after allocating it using `calloc` or using the combination
-// [`malloc` + `memset(buffer, 0)`].
+// (incomplete type that you can't access), and then uses a [list_element *]
+// living inside struct list as the main pointer that allocates the memory buffer
+// of [list_element]s using `calloc` or using the combination [`malloc` + `memset(buffer, 0)`].
 
 #ifndef _LIST_H_
 #define _LIST_H_
