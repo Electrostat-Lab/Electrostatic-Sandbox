@@ -8,6 +8,8 @@
 extern "C" {
 #endif
 
+status_code contiguous_buffer_allocate_internals(list *);
+status_code contiguous_buffer_deallocate_internals(list *);
 status_code contiguous_buffer_initialize(list *);
 
 #ifdef __cplusplus

@@ -43,6 +43,7 @@
 #include <electronetsoft/arithmos/memory/patcher.h>
 #include <electronetsoft/util/utilities.h>
 #include <electronetsoft/util/types.h>
+#include <sys/types.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -63,6 +64,11 @@ struct iterator_info {
   typed_pointer metadata;
 };
 
+struct list_processors {
+  status_code (*on_collision)(list *, uint64_t, list_element *);
+  status_code (*on_collision_overwrite)(list *, uint64_t, list_element *);
+};
+
 struct list_operations {
   status_code (*contains)(list *, list_element *);
   status_code (*compare)(list *, list_element *);
@@ -70,9 +76,7 @@ struct list_operations {
           status_code (*callback)(list *, iterator_info, list_element *));
   status_code (*add)(list *, list_element *);
   status_code (*insert)(list *, list_element *, uint64_t);
-  status_code (*on_collision)(list *, uint64_t, list_element *);
   status_code (*insert_overwrite)(list *, list_element *, uint64_t);
-  status_code (*on_collision_overwrite)(list *, uint64_t, list_element *);
   status_code (*get)(list *, uint64_t, list_element *);
   status_code (*index_of)(list *, list_element *, uint64_t *);
   status_code (*calculate_resize)(list *, uint64_t, uint16_t, void *);
@@ -85,7 +89,6 @@ struct list_operations {
   status_code (*retains_all)(list *, list_element *, uint64_t);
   status_code (*get_start_address)(list *, list_element **);
   status_code (*get_end_address)(list *, list_element **);
-  api_lifecycle *lifecycle;
 };
 
 status_code list_allocate(list **, list_type, collision_scheme, uint64_t);
@@ -100,10 +103,17 @@ status_code list_get_collision_scheme(list *, collision_scheme *);
 status_code list_get_position(list *, uint64_t *);
 status_code list_get_capacity(list *, uint64_t *);
 status_code list_get_hashkey(list *, uint64_t *);
+
+status_code list_get_position_address(list *, const uint64_t **);
+status_code list_get_capacity_address(list *, const uint64_t **);
+status_code list_get_hashkey_address(list *, const uint64_t **);
+
 status_code list_get_memory_buffer(list *, memory_partition *);
+status_code list_get_memory_buffer_address(list *, const memory_partition **);
+
 status_code list_get_type(list *, list_type *);
 status_code list_get_operations(list *, list_operations **);
-
+status_code list_get_operations_address(list *, const list_operations ***);
 
 #ifdef __cplusplus
 }

@@ -20,12 +20,12 @@ status_code list_allocate(list **buffer, list_type type,
         return EBUFFERTURNCATION;
     }
 
-    if (LINKED_BUFFER != type && CONTIGUOUS_BUFFER != type) {
-        return EINCOMPATTYPE;
-    }
-
-    if (LINKED_BUFFER == type) {
-        // implement here the algorithm for Linked buffers
+    //
+    // Note: this is essentially the same as saying
+    // (CONTIGUOUS_BUFFER != type && LINKED_BUFFER != type)
+    // this is known as De Morgan's Laws of propositional logic
+    //
+    if (!(CONTIGUOUS_BUFFER == type || LINKED_BUFFER == type)) {
         return EINCOMPATTYPE;
     }
 
@@ -34,41 +34,72 @@ status_code list_allocate(list **buffer, list_type type,
         return EUNDEFINEDBUFFER;
     }
 
-    list_operations *operations = calloc(1, sizeof(list_operations));
-    if (NULL == operations) {
-        free(*buffer);
-        *buffer = NULL;
-        return EUNDEFINEDBUFFER;
-    }
-
     *(*buffer) = (list) {
-        .capacity = capacity,
-        .position = 0,
-        .type = type,
-        .operations = operations,
         .col_scheme = col_scheme,
-        .elements = calloc(capacity, sizeof(list_element)),
+        .capacity = capacity,
+        .type = type
     };
 
-    if (NULL == (*buffer)->elements) {
+    (*buffer)->operations = calloc(1, sizeof(list_operations));
+    if (NULL == (*buffer)->operations) {
         free(*buffer);
         *buffer = NULL;
-        free(operations);
-        operations = NULL;
         return EUNDEFINEDBUFFER;
     }
 
-    return PASS;
+    (*buffer)->processors = calloc(1, sizeof(list_processors));
+    if (NULL == (*buffer)->processors) {
+        free((*buffer)->operations);
+        (*buffer)->operations = NULL;
+
+        free(*buffer);
+        *buffer = NULL;
+        return EUNDEFINEDBUFFER;
+    }
+
+    status_code __code = EUNDEFINEDBUFFER;
+
+    if (CONTIGUOUS_BUFFER == (*buffer)->type) {
+        __code = contiguous_buffer_allocate_internals(*buffer);
+    } else if (LINKED_BUFFER == (*buffer)->type) {
+        // NOT IMPLEMENTED YET!
+    } 
+
+    // postprocessor automata -- failure to allocate internal buffers
+    // as an EINCOMPATTYPE or other errors
+    if (PASS != __code) {
+        free((*buffer)->processors);
+        (*buffer)->processors = NULL;
+
+        free((*buffer)->operations);
+        (*buffer)->operations = NULL;
+
+        free(*buffer);
+        *buffer = NULL;
+    }
+
+    return __code;
 }
 
 status_code list_deallocate(list **buffer) {
     if (NULL == buffer || NULL == *buffer || 
-        NULL == (*buffer)->elements || NULL == (*buffer)->operations) {
+        NULL == (*buffer)->elements || NULL == (*buffer)->operations ||
+        NULL == (*buffer)->processors) {
         return EUNDEFINEDBUFFER;
     }
 
-    free((*buffer)->elements);
-    (*buffer)->elements = NULL;
+    status_code __code = EINCOMPATTYPE;
+
+    if (CONTIGUOUS_BUFFER == (*buffer)->type) {
+        __code = contiguous_buffer_deallocate_internals(*buffer);
+    } else if (LINKED_BUFFER == (*buffer)->type) {
+        // NOT IMPLEMENTED YET!
+    } else {
+        return __code;
+    }
+
+    free((*buffer)->processors);
+    (*buffer)->processors = NULL;
 
     free((*buffer)->operations);
     (*buffer)->operations = NULL;
@@ -76,23 +107,31 @@ status_code list_deallocate(list **buffer) {
     free(*buffer);
     *buffer = NULL;
 
-    return PASS;
+    return __code;
 }
 
-status_code list_initialize(list *list) {
-    if (rvalue(list) == NULL || rvalue(list->elements) == NULL
-                || rvalue(list->operations) == NULL) {
+status_code list_initialize(list *buffer) {
+    if (NULL == buffer || NULL == buffer->elements
+                || NULL == buffer->operations) {
         return EUNDEFINEDBUFFER;
     }
     
-    if (list->type == CONTIGUOUS_BUFFER) {
-        return contiguous_buffer_initialize(list);
-    } else if (list->type == LINKED_BUFFER) {
+    status_code __code = EINCOMPATTYPE;
+
+    if (CONTIGUOUS_BUFFER == buffer->type) {
+        __code = contiguous_buffer_initialize(buffer);
+    } else if (LINKED_BUFFER == buffer->type) {
         // NOT IMPLEMENTED YET!
-        //return init_linked_buffer(list, elements, table, lifecycle);
+    } else {
+        return __code;
     }
+
+    if (PASS != __code) {
+        list_deallocate(&buffer);
+        return __code;
+    } 
     
-    return EINCOMPATTYPE;
+    return PASS;
 }
 
 status_code list_set_collision_scheme(list *buffer, collision_scheme col_scheme) {
@@ -174,6 +213,7 @@ status_code list_get_hashkey(list *buffer, uint64_t *hash_key) {
 
     return PASS;
 }
+
 status_code list_get_memory_buffer(list *buffer, memory_partition *elements_memory) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == elements_memory) {
@@ -184,6 +224,7 @@ status_code list_get_memory_buffer(list *buffer, memory_partition *elements_memo
 
     return PASS;
 }
+
 status_code list_get_type(list *buffer, list_type *type) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == type) {
@@ -194,3 +235,60 @@ status_code list_get_type(list *buffer, list_type *type) {
 
     return PASS;
 }
+
+status_code list_get_position_address(list *buffer, const uint64_t **position) {
+    if (NULL == buffer || NULL == buffer->elements 
+        || NULL == position) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *position = &(buffer->position);
+
+    return PASS;
+}
+
+status_code list_get_capacity_address(list *buffer, const uint64_t **capacity) {
+    if (NULL == buffer || NULL == buffer->elements 
+        || NULL == capacity) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *capacity = &(buffer->capacity);
+
+    return PASS;
+}
+
+status_code list_get_hashkey_address(list *buffer, const uint64_t **hash_key) {
+    if (NULL == buffer || NULL == buffer->elements 
+        || NULL == hash_key) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *hash_key = &(buffer->hash_key);
+
+    return PASS;
+}
+
+status_code list_get_memory_buffer_address(list *buffer, 
+                const memory_partition **elements_memory) {
+    if (NULL == buffer || NULL == buffer->elements 
+        || NULL == elements_memory) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *elements_memory = &(buffer->elements_memory);
+
+    return PASS;
+}
+
+status_code list_get_operations_address(list *buffer, const list_operations ***operations) {
+    if (NULL == buffer || NULL == buffer->elements 
+        || NULL == operations) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *((list_operations ***) operations) = &(buffer->operations);
+    
+    return PASS;
+}
+

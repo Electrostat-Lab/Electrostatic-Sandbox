@@ -14,26 +14,6 @@
 extern "C" { // disables C++ Name Mangling
 #endif
 
-// Abstract Data Types for Lists
-typedef struct list (list);
-typedef struct iterator_info (iterator_info);
-
-typedef enum list_type {
-    CONTIGUOUS_BUFFER,
-    LINKED_BUFFER
-} list_type;
-
-typedef struct list_element (list_element);
-typedef struct list_operations (list_operations);
-
-// Concretized types for linked buffers
-typedef struct linked_buffer (linked_buffer);
-
-typedef enum linked_buffer_type {
-    SINGLE_ENDED,
-    DOUBLE_ENDED,
-} linked_buffer_type;
-
 // Abstract types for Mathematical Graph Structures
 typedef struct vertex (vertex);
 typedef struct path (path);
@@ -184,6 +164,28 @@ typedef enum {
     ALLOW_DUPLICATES = (ELEMENT_MAP_ITEM - 1),
     NO_DUPLICATES = (ALLOW_DUPLICATES - 1)
 } collision_scheme;
+
+
+// Abstract Data Types for Lists
+typedef struct list (list);
+typedef struct iterator_info (iterator_info);
+
+typedef enum list_type {
+    CONTIGUOUS_BUFFER = (NO_DUPLICATES - 1),
+    LINKED_BUFFER = (CONTIGUOUS_BUFFER - 1)
+} list_type;
+
+typedef struct list_element (list_element);
+typedef struct list_operations (list_operations);
+typedef struct list_processors (list_processors);
+
+// Concretized types for linked buffers
+typedef struct linked_buffer (linked_buffer);
+
+typedef enum linked_buffer_type {
+    SINGLE_ENDED = (LINKED_BUFFER - 1),
+    DOUBLE_ENDED = (SINGLE_ENDED - 1)
+} linked_buffer_type;
 
 #ifdef __cplusplus
 };
