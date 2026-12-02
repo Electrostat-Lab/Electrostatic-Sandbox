@@ -20,6 +20,15 @@ status_code list_allocate(list **buffer, list_type type,
         return EBUFFERTURNCATION;
     }
 
+    //
+    // Note: this is essentially the same as saying
+    // (CONTIGUOUS_BUFFER != type && LINKED_BUFFER != type)
+    // this is known as De Morgan's Laws of propositional logic
+    //
+    if (!(CONTIGUOUS_BUFFER == type || LINKED_BUFFER == type)) {
+        return EINCOMPATTYPE;
+    }
+
     *buffer = calloc(1, sizeof(list));
     if (NULL == *buffer) {
         return EUNDEFINEDBUFFER;
@@ -48,17 +57,13 @@ status_code list_allocate(list **buffer, list_type type,
         return EUNDEFINEDBUFFER;
     }
 
-    status_code __code = EINCOMPATTYPE;
+    status_code __code = EUNDEFINEDBUFFER;
 
     if (CONTIGUOUS_BUFFER == (*buffer)->type) {
         __code = contiguous_buffer_allocate_internals(*buffer);
     } else if (LINKED_BUFFER == (*buffer)->type) {
         // NOT IMPLEMENTED YET!
     } 
-
-    if (NULL == (*buffer)->elements) {
-        __code = EUNDEFINEDBUFFER;
-    }
 
     // postprocessor automata -- failure to allocate internal buffers
     // as an EINCOMPATTYPE or other errors
@@ -89,6 +94,8 @@ status_code list_deallocate(list **buffer) {
         __code = contiguous_buffer_deallocate_internals(*buffer);
     } else if (LINKED_BUFFER == (*buffer)->type) {
         // NOT IMPLEMENTED YET!
+    } else {
+        return __code;
     }
 
     free((*buffer)->processors);
@@ -115,6 +122,8 @@ status_code list_initialize(list *buffer) {
         __code = contiguous_buffer_initialize(buffer);
     } else if (LINKED_BUFFER == buffer->type) {
         // NOT IMPLEMENTED YET!
+    } else {
+        return __code;
     }
 
     if (PASS != __code) {
