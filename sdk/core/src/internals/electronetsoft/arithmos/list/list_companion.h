@@ -10,6 +10,7 @@ extern "C" {
 struct list {
   list_element *elements;
   list_operations *operations;
+  list_processors *processors;
   list_type type;
   collision_scheme col_scheme;
   memory_partition elements_memory;

@@ -99,7 +99,7 @@ static inline status_code hashmap_rehash(map *hashmap, uint64_t capacity) {
     }
 
     new_buffer->col_scheme = buffer->col_scheme;
-    new_buffer->operations->on_collision = &hashmap_on_collision;
+    new_buffer->processors->on_collision = &hashmap_on_collision;
 
     uint64_t hashcode;
     hash_component hasher = {
@@ -198,7 +198,7 @@ static inline status_code hashmap_insert(map *hashmap,
 
     // processing automata -- Inserting the element using the hashcode
     //                     -- taking care of collision
-    hashmap->adt->operations->on_collision = &hashmap_on_collision;
+    hashmap->adt->processors->on_collision = &hashmap_on_collision;
 
     element->value.size = sizeof(map_element);
     element->value.type = ELEMENT_MAP_ITEM;
@@ -579,9 +579,6 @@ status_code hashmap_allocate_internals(map *hashmap, collision_scheme col_scheme
     status_code __code = list_allocate(&(hashmap->adt), CONTIGUOUS_BUFFER, col_scheme, 
                                     (1024 << 2) + 1);
     if (PASS != __code) {
-        fprintf(stderr, 
-    "map::map_allocate: failed to allocate the internal buffer (errno = %s)\n", 
-            strerror(errno));
         return __code;
     }
 
@@ -599,8 +596,8 @@ status_code hashmap_deallocate_internals(map *hashmap) {
     }
 
     if (NULL != hashmap->processors &&
-        NULL != hashmap->processors->on_deinitialization) {
-        hashmap->processors->on_deinitialization(hashmap);
+        NULL != hashmap->processors->on_deallocation) {
+        hashmap->processors->on_deallocation(hashmap);
     }
 
     // fetch mainstream buffer

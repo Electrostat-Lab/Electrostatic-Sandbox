@@ -107,9 +107,9 @@ static inline status_code contiguous_buffer_insert(list *buffer,
 
     // preprocessor automata -- Collision Detection and callbacks
     if (NULL != buffer_element->data) {
-        if (NULL != buffer->operations &&
-            NULL != buffer->operations->on_collision) {
-            __code = buffer->operations->on_collision(buffer, index, element);
+        if (NULL != buffer->processors &&
+            NULL != buffer->processors->on_collision) {
+            __code = buffer->processors->on_collision(buffer, index, element);
 
             if (PASS != __code) {
                 return __code;
@@ -152,10 +152,10 @@ static inline status_code contiguous_buffer_insert_overwrite(list *buffer,
 
     // preprocessor automata -- Collision Detection and callbacks
     if (NULL != buffer_element->data) {
-        if (NULL != buffer->operations &&
-            NULL != buffer->operations->on_collision_overwrite) {
+        if (NULL != buffer->processors &&
+            NULL != buffer->processors->on_collision_overwrite) {
             __code = 
-                buffer->operations->on_collision_overwrite(buffer, index, element);
+                buffer->processors->on_collision_overwrite(buffer, index, element);
         }
     }
 
@@ -439,9 +439,42 @@ static inline status_code contiguous_buffer_update_buffer_size(list *buffer, uin
     return PASS;
 }
 
+status_code contiguous_buffer_allocate_internals(list *buffer) {
+    if (NULL == buffer) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    if (NULL != buffer->elements) {
+        return EBUFFER_EXISTS;
+    }
+
+    if (0 == buffer->capacity) {
+        return EBUFFERTURNCATION;
+    }
+
+    buffer->elements = calloc(buffer->capacity, sizeof(list_element));
+
+    if (NULL == buffer->elements) {
+        return EUNDEFINEDBUFFER;
+    }
+    return PASS;
+}
+
+status_code contiguous_buffer_deallocate_internals(list *buffer) {
+    if (NULL == buffer ||
+        NULL == buffer->elements) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    free(buffer->elements);
+    buffer->elements = NULL;
+    
+    return PASS;
+}
+
 status_code contiguous_buffer_initialize(list *buffer) {
-    if (rvalue(buffer) == NULL || rvalue(buffer->elements) == NULL ||
-        rvalue(buffer->operations) == NULL || buffer->capacity == 0) {
+    if (NULL == buffer || NULL == buffer->elements ||
+        NULL == buffer->operations || 0 == buffer->capacity) {
         return EUNDEFINEDBUFFER;
     }
     list_operations *operations = buffer->operations;
@@ -466,7 +499,6 @@ status_code contiguous_buffer_initialize(list *buffer) {
     operations->update_buffer_size = &contiguous_buffer_update_buffer_size;
     // default update buffer size function
 
-    buffer->operations = operations;
     buffer->position = 0;
   
     buffer->elements_memory = (memory_partition) {

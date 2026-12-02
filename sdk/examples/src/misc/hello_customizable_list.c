@@ -111,15 +111,15 @@ int main(void)
     }
 
     // Get the current list capacity
-    uint64_t capacity = 0;
-    __code = list_get_capacity(myList, &capacity);
+    const uint64_t *capacity = NULL;
+    __code = list_get_capacity_address(myList, &capacity);
     if (PASS != __code) {
         list_deallocate(&myList);
         return __code;
     }
 
     // Add myData to the allocated list buffer
-    for (int i = 0; i < capacity; i++)
+    for (int i = 0; i < *capacity; i++)
     {
         if (PASS != operations->add(myList, &myData[i]))
         {
@@ -130,20 +130,20 @@ int main(void)
     }
 
     // Get the current buffer position
-    uint64_t position = 0;
-    __code = list_get_position(myList, &position);
+    const uint64_t *position = NULL;
+    __code = list_get_position_address(myList, &position);
     if (PASS != __code) {
         list_deallocate(&myList);
         return __code;
     }
 
     printf("List initialized with data!\n");
-    printf("Index of next element to be added : [%lu]\n", position);
+    printf("Index of next element to be added : [%lu]\n", *position);
     
     __code = operations->iterator(myList, (iterator_info) {
         .index = 0,
         .rate = 1,
-        .length = position
+        .length = *position
     }, &printListValues);
     if (PASS != __code) {
         list_deallocate(&myList);
@@ -162,19 +162,12 @@ int main(void)
         return -1;
     }
 
-    // Update the current buffer position
-    __code = list_get_position(myList, &position);
-    if (PASS != __code) {
-        list_deallocate(&myList);
-        return __code;
-    }
-
     printf("Added 99 at the end!\n");
-    printf("Index of next element to be added : [%lu]\n", position);
+    printf("Index of next element to be added : [%lu]\n", *position);
     __code = operations->iterator(myList, (iterator_info) {
         .index = 0,
         .rate = 1,
-        .length = position
+        .length = *position
     }, &printListValues);
     if (PASS != __code) {
         list_deallocate(&myList);
@@ -194,19 +187,12 @@ int main(void)
         return -1;
     }
 
-    // update position
-    __code = list_get_position(myList, &position);
-    if (PASS != __code) {
-        list_deallocate(&myList);
-        return __code;
-    }
-
     printf("Inserted 67 in index 5!\n");
-    printf("Index of next element to be added : [%lu]\n", position);
+    printf("Index of next element to be added : [%lu]\n", *position);
     __code = operations->iterator(myList, (iterator_info) {
         .index = 0,
         .rate = 1,
-        .length = position
+        .length = *position
     }, &printListValues);
     if (PASS != __code) {
         list_deallocate(&myList);
@@ -221,24 +207,18 @@ int main(void)
         return -1;
     }
 
-    // Update position
-    __code = list_get_position(myList, &position);
-    if (PASS != __code) {
-        list_deallocate(&myList);
-        return __code;
-    }
-
     printf("Deleted the second element!\n");
-    printf("Index of next element to be added : [%lu]\n", position);
+    printf("Index of next element to be added : [%lu]\n", *position);
     __code = operations->iterator(myList, (iterator_info) {
         .index = 0,
         .rate = 1,
-        .length = position
+        .length = *position
     }, &printListValues);
     if (PASS != __code) {
         list_deallocate(&myList);
         return __code;
     }
+
 
     free(newMid_int);
     list_deallocate(&myList);

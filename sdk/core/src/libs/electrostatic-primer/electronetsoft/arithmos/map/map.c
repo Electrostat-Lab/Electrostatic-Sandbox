@@ -16,7 +16,7 @@ status_code map_allocate(map **buffer, map_type type, collision_scheme col_schem
     if (NULL != *buffer) {
         return EBUFFER_EXISTS;
     }
-    if (MAP_TYPE_HASHMAP != type) {
+    if (MAP_TYPE_HASHMAP != type && MAP_TYPE_TREEMAP != type) {
         return EINCOMPATTYPE;
     }
 
@@ -26,27 +26,49 @@ status_code map_allocate(map **buffer, map_type type, collision_scheme col_schem
     }
 
     **buffer = (map) {
-        .adt = NULL,
         .type = type,
         .col_scheme = col_scheme,
-        .operations = calloc(1, sizeof(map_operations)),
-        .processors = calloc(1, sizeof(map_processors))
     };
 
-    if (NULL == (*buffer)->operations || NULL == (*buffer)->processors) {
-        fprintf(stderr, 
-    "map::map_allocate: failed to allocate the buffer operations (errno = %s)\n", 
-            strerror(errno));
+    (*buffer)->operations = calloc(1, sizeof(map_operations));
+    if (NULL == (*buffer)->operations) {
         free(*buffer);
         *buffer = NULL;
         return EUNDEFINEDBUFFER;
     }
 
-    if (MAP_TYPE_HASHMAP == type) {
-        return hashmap_allocate_internals(*buffer, col_scheme);
+    (*buffer)->processors = calloc(1, sizeof(map_processors));
+    if (NULL == (*buffer)->processors) {
+        free((*buffer)->operations);
+        (*buffer)->operations = NULL;
+
+        free(*buffer);
+        *buffer = NULL;
+        return EUNDEFINEDBUFFER;
     }
 
-    return PASS;
+    status_code __code = EUNDEFINEDBUFFER;
+
+    if (MAP_TYPE_HASHMAP == type) {
+        __code = hashmap_allocate_internals(*buffer, col_scheme);
+    } else if (MAP_TYPE_TREEMAP == type) {
+        // NOT IMPLEMENTED YET!
+    }
+
+    // postprocessor automata -- failure to allocate internal buffers
+    // as an EINCOMPATTYPE or other errors
+    if (PASS != __code) {
+        free((*buffer)->processors);
+        (*buffer)->processors = NULL;
+
+        free((*buffer)->operations);
+        (*buffer)->operations = NULL;
+
+        free(*buffer);
+        *buffer = NULL;
+    }
+
+    return __code;
 }
 
 status_code map_deallocate(map **buffer) {
@@ -56,25 +78,14 @@ status_code map_deallocate(map **buffer) {
     if (NULL == *buffer || NULL == (*buffer)->adt) {
         return EUNDEFINEDBUFFER;
     }
-    if (MAP_TYPE_HASHMAP != (*buffer)->type) {
-        return EINCOMPATTYPE;
-    }
 
-    status_code __code;
+    status_code __code = EINCOMPATTYPE;
 
     if ((*buffer)->type == MAP_TYPE_HASHMAP) {
         __code = hashmap_deallocate_internals(*buffer);
     } else if ((*buffer)->type == MAP_TYPE_TREEMAP) {
         // NOT IMPLEMENTED YET!
-        return EINCOMPATTYPE;
     } else {
-        return EINCOMPATTYPE;
-    }
-
-    if (PASS != __code) {
-        fprintf(stderr, 
-            "map::map_deallocate: failed to deallocate the internal buffers (errno = %s, status_code = %d)\n", 
-            strerror(errno), __code);
         return __code;
     }
 
@@ -96,25 +107,24 @@ status_code map_initialize(map *m) {
         return EUNDEFINEDBUFFER;
     }
 
-    status_code __code;
+    status_code __code = EINCOMPATTYPE;
 
     if (m->type == MAP_TYPE_HASHMAP) {
         __code = hashmap_initialize(m);
     } else if (m->type == MAP_TYPE_TREEMAP) {
         // NOT IMPLEMENTED YET!
-        return EINCOMPATTYPE;
     } else {
-        return EINCOMPATTYPE;
-    }
-
-    if (PASS != __code) {
         return __code;
     }
 
-    return PASS;
+    if (PASS != __code) {
+        map_deallocate(&m);
+    }
+
+    return __code;
 }
 
-status_code map_get_adt(map *m, list **buffer) {
+status_code map_get_adt(map *m, const list **buffer) {
     if (NULL == m || NULL == m->adt || NULL == m->adt->elements
             || NULL == buffer) {
         return EUNDEFINEDBUFFER;
@@ -289,6 +299,55 @@ status_code map_get_type(map *m, map_type *type) {
     }
 
     *type = m->type;
+
+    return PASS;
+}
+
+status_code map_get_count_address(map *buffer, const uint64_t **count) {
+    if (NULL == buffer || NULL == buffer->adt 
+        || NULL == buffer->adt->elements) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    if (NULL == count) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *count = &(buffer->count);
+
+    return PASS;
+}
+
+status_code map_get_capacity_address(map *buffer, const uint64_t **capacity) {
+    if (NULL == buffer || NULL == buffer->adt 
+        || NULL == buffer->adt->elements) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    if (NULL == capacity) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *capacity = &(buffer->adt->capacity);
+
+    return PASS;
+}
+
+status_code map_get_hashkey_address(map *buffer, const uint64_t **hashkey) {
+    return PASS;
+}
+
+status_code map_get_memory_buffer_address(map *buffer, const memory_partition **elements_memory) {
+    if (NULL == buffer || NULL == buffer->adt 
+        || NULL == buffer->adt->elements) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    if (NULL == elements_memory) {
+        return EUNDEFINEDBUFFER;
+    }
+
+    *elements_memory = &(buffer->adt->elements_memory);
 
     return PASS;
 }
