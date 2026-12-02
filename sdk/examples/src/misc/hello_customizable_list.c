@@ -19,61 +19,57 @@ in "list.h" header file
     (struct list_element) so before any operation put your data inside "list_element"s
 2) You still can't initialize the list directly with more than one element
     (you have to add them one by one)
-3) How to make the list:
-    - Declare a list pointer
-    - Allocate the list using list_allocate()
-    - Initialize the list with correct functions table based on its type using list_initialize()
-    - Get this function table on a list_operations pointer of your own using list_get_operations()
-    - Do operations on your list using this variable
-4) You can't insert an element in a place in the middle without overwriting
+3) The "list" you declared is a struct containing a pointer called elements 
+    that will hold the first list_element in your list contiguous buffer
+    This enables moving between elements by using
+    pointer arithmetics or array indexing on this pointer
+4) You have to allocate the memory for the list elements yourself
+    and return the address to (elements *) (Tested on Heap .. maybe on Stack ?)
+5) After declaring a list struct, you first have to specify a type 
+    (only CONTIGUOUS_BUFFER for now)
+    Secondly, initialize its "list_operations" with list_operations of your own
+    Third, Specify a capacity (deal with "capacity" as an initial size of new list)
+    Lastly, initialize the list struct with correct (CONTIGUOUS_BUFFER)
+    functions using init_list() after allocating memory
+6) You can't insert an element in a place in the middle without overwriting
     the original element at that place (for hashmap reasons) so you have
     to shift the elements yourself, empty that place and then insert
-5) All operations return a status code to check for errors (separated from main() return)
-6) Position is the index of the element to-be-added (last added element + 1)
-7) You can use Position as the size of elements containing actual data at any time
-    but you have to get it first using list_get_position() and update it
-    every time before using it (the function get you a copy of its value)
-8) Compiling and valgrind-testing using electrostatic-sandbox commands are down below
-9) iterator_info is a struct used solely for iteartion on the list
-    (not used here because of simplicity of this program)
+7) All operations return a status code to check for errors (separated from main() return)
+    (WORK IN PROGRESS !)
+8) Position is the index of the element (((The element to-be-added)))
+    (last added element + 1)
+9) You can use Position as the size of elements containing actual data at any time
+10) Compiling using electrostatic-sandbox command is down below
+11) iterator_info is a struct used solely for iteartion on the list
+12) You should NOT modify capacity (after first initialization) or position
+    (This is not intended because they are private data .. Should be "encapsulated")
 
 */
 
+#include "electronetsoft/util/types.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <electronetsoft/arithmos/adt/list.h>
-#include "electronetsoft/util/types.h"
 
 #define MY_INITIAL_CAPACITY 10
-
-// Global status code to recieve resulting code for any operation:
-status_code S_CODE = PASS;
-
-// Very simple iterator that only prints values of list (in context of this program only)
-static status_code printListValues(list *userList, list_operations *ops, uint64_t pos)
+ 
+static inline status_code printListValues(list *userList, 
+                            iterator_info info, 
+                            list_element *current)
 {
-    // temporary list_element to recieve contents of the selected element in the loop
-    list_element tmp = {0};
-
-    for (int i = 0; i < pos; i++)
-    {
-        S_CODE = ops->get(userList, i, &tmp);
-        if (PASS != S_CODE) // Check for getting the selected element
-        {
-            return S_CODE;
-        }
-
-        if (NULL == tmp.data) // Check if selected element is NULL
-        {
-            continue;
-        }
-
-        printf("Element %d : %d\n", i, *(int *)(tmp.data)); // Get actual data
+    // for debugging
+    // In order to get the data: dereference (list_elements *) by array index
+    //                        -> access data pointer by using "."
+    //                        -> cast (data) generic pointer to (int *)
+    //                        -> dereference (data) using "*"
+    if (NULL == current->data) {
+        return PASS;
     }
-
-    printf("________________________________________\n");
+    printf("Element %lu : %d\n", info.index, *(int *)(current->data));
+    printf("========================================\n");
     return PASS;
 }
 
@@ -83,51 +79,43 @@ int main(void)
 
     // Initial data (integers on Stack)
     int values[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-
-    // Remember: list only takes list_element
-    // "list_element"s pointing at the int values
-    list_element myData[MY_INITIAL_CAPACITY];
+    list_element myData[MY_INITIAL_CAPACITY]; // Remember: list only takes list_element
     for (int i = 0; i < MY_INITIAL_CAPACITY; i++)
     {
         myData[i].data = &values[i];
     }
 
-
-    // STEP 1) Declare the list pointer and allocate the list
+    // STEP 1) Declare the list pointer, allocate the list and initialize its operations
     list *myList = NULL;
-    S_CODE = list_allocate(&myList, CONTIGUOUS_BUFFER, ALLOW_DUPLICATES, MY_INITIAL_CAPACITY);
-    if (PASS != S_CODE)
-    {
-        return S_CODE;
+    status_code __code = list_allocate(&myList, 
+        CONTIGUOUS_BUFFER, ALLOW_DUPLICATES, MY_INITIAL_CAPACITY);
+    if (PASS != __code) {
+        return __code;
     }
     
 
-    // STEP 2) Initialize the function table operations based on the type
-    S_CODE = list_initialize(myList);
-    if (PASS != S_CODE)
-    {
+    // STEP 2) initialize the function table operations based on the type
+    __code = list_initialize(myList);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
-
-    // STEP 3) Get the correct operations initialized above using a pointer of your own
+    // STEP 3) Get List Attributes
+    // Get the allocated and initialized operations pointer
     list_operations *operations = NULL;
-    S_CODE = list_get_operations(myList, &operations);
-    if (PASS != S_CODE)
-    {
+    __code = list_get_operations(myList, &operations);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
-
-    // Get the current list capacity ("size") so we can populate the list with data using for loop
+    // Get the current list capacity
     uint64_t capacity = 0;
-    S_CODE = list_get_capacity(myList, &capacity);
-    if (PASS != S_CODE)
-    {
+    __code = list_get_capacity(myList, &capacity);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
     // Add myData to the allocated list buffer
@@ -137,26 +125,29 @@ int main(void)
         {
             printf("ERROR: Could not add an item\n");
             list_deallocate(&myList);
-            return S_CODE;
+            return -1;
         }
     }
 
     // Get the current buffer position
     uint64_t position = 0;
-    S_CODE = list_get_position(myList, &position);
-    if (PASS != S_CODE)
-    {
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
+
     printf("List initialized with data!\n");
     printf("Index of next element to be added : [%lu]\n", position);
     
-    S_CODE = printListValues(myList, operations, position);
-    if (PASS != S_CODE)
-    {
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
     // Add 99 (int on stack) at the end of the list
@@ -168,24 +159,26 @@ int main(void)
     {
         printf("ERROR: Could not add an item\n");
         list_deallocate(&myList);
-        return S_CODE;
+        return -1;
     }
 
     // Update the current buffer position
-    S_CODE = list_get_position(myList, &position);
-    if (PASS != S_CODE)
-    {
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
+
     printf("Added 99 at the end!\n");
     printf("Index of next element to be added : [%lu]\n", position);
-    
-    S_CODE = printListValues(myList, operations, position);
-    if (PASS != S_CODE)
-    {
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
     // Insert 67 (int on heap) in the middle
@@ -198,24 +191,26 @@ int main(void)
     {
         printf("ERROR: Could not insert an item\n");
         list_deallocate(&myList);
-        return S_CODE;
+        return -1;
     }
 
     // update position
-    S_CODE = list_get_position(myList, &position);
-    if (PASS != S_CODE)
-    {
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
+
     printf("Inserted 67 in index 5!\n");
     printf("Index of next element to be added : [%lu]\n", position);
-    
-    S_CODE = printListValues(myList, operations, position);
-    if (PASS != S_CODE)
-    {
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
     // Delete the second element
@@ -223,27 +218,29 @@ int main(void)
     {
         printf("ERROR: Could not delete an item\n");
         list_deallocate(&myList);
-        return S_CODE;
+        return -1;
     }
 
     // Update position
-    S_CODE = list_get_position(myList, &position);
-    if (PASS != S_CODE)
-    {
+    __code = list_get_position(myList, &position);
+    if (PASS != __code) {
         list_deallocate(&myList);
-        return S_CODE;
-    }
-    printf("Deleted the second element!\n");
-    printf("Index of next element to be added : [%lu]\n", position);
-    
-    S_CODE = printListValues(myList, operations, position);
-    if (PASS != S_CODE)
-    {
-        list_deallocate(&myList);
-        return S_CODE;
+        return __code;
     }
 
-    free(newMid_int); // free the heap integer
+    printf("Deleted the second element!\n");
+    printf("Index of next element to be added : [%lu]\n", position);
+    __code = operations->iterator(myList, (iterator_info) {
+        .index = 0,
+        .rate = 1,
+        .length = position
+    }, &printListValues);
+    if (PASS != __code) {
+        list_deallocate(&myList);
+        return __code;
+    }
+
+    free(newMid_int);
     list_deallocate(&myList);
     return 0;
 }

@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Allocate struct [list] & its struct [list_operations] and use [list_element *] of [list] to allocate the memory buffer
 status_code list_allocate(list **buffer, list_type type, 
                           collision_scheme col_scheme, uint64_t capacity) {
     if (NULL == buffer) {
@@ -62,7 +61,6 @@ status_code list_allocate(list **buffer, list_type type,
     return PASS;
 }
 
-// Free ALL allocated memory buffers
 status_code list_deallocate(list **buffer) {
     if (NULL == buffer || NULL == *buffer || 
         NULL == (*buffer)->elements || NULL == (*buffer)->operations) {
@@ -81,8 +79,6 @@ status_code list_deallocate(list **buffer) {
     return PASS;
 }
 
-// Initialize the [list_operations] of the list with the correct set of functions.
-// CONTIGUOUS_BUFFER function table or LINKED_BUFFER function table
 status_code list_initialize(list *list) {
     if (rvalue(list) == NULL || rvalue(list->elements) == NULL
                 || rvalue(list->operations) == NULL) {
@@ -135,7 +131,6 @@ status_code list_set_operations(list *buffer, list_operations *operations) {
     return PASS;
 }
 
-// Get the address of [list]'s initialized operations pointer on the passed [list_operations]
 status_code list_get_operations(list *buffer, list_operations **operations) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == operations) {
