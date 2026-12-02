@@ -16,7 +16,7 @@ status_code map_allocate(map **buffer, map_type type, collision_scheme col_schem
     if (NULL != *buffer) {
         return EBUFFER_EXISTS;
     }
-    if (MAP_TYPE_HASHMAP != type) {
+    if (MAP_TYPE_HASHMAP != type && MAP_TYPE_TREEMAP != type) {
         return EINCOMPATTYPE;
     }
 
@@ -47,7 +47,7 @@ status_code map_allocate(map **buffer, map_type type, collision_scheme col_schem
         return EUNDEFINEDBUFFER;
     }
 
-    status_code __code = EINCOMPATTYPE;
+    status_code __code = EUNDEFINEDBUFFER;
 
     if (MAP_TYPE_HASHMAP == type) {
         __code = hashmap_allocate_internals(*buffer, col_scheme);
@@ -85,7 +85,9 @@ status_code map_deallocate(map **buffer) {
         __code = hashmap_deallocate_internals(*buffer);
     } else if ((*buffer)->type == MAP_TYPE_TREEMAP) {
         // NOT IMPLEMENTED YET!
-    } 
+    } else {
+        return __code;
+    }
 
     free((*buffer)->operations);
     (*buffer)->operations = NULL;
@@ -111,7 +113,9 @@ status_code map_initialize(map *m) {
         __code = hashmap_initialize(m);
     } else if (m->type == MAP_TYPE_TREEMAP) {
         // NOT IMPLEMENTED YET!
-    } 
+    } else {
+        return __code;
+    }
 
     if (PASS != __code) {
         map_deallocate(&m);
