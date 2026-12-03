@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Allocate struct [list] & its structs [list_operations] & [list_processors] 
+// and use [list_element *] of [list] to allocate the memory buffer
 status_code list_allocate(list **buffer, list_type type, 
                           collision_scheme col_scheme, uint64_t capacity) {
     if (NULL == buffer) {
@@ -60,7 +62,7 @@ status_code list_allocate(list **buffer, list_type type,
     status_code __code = EUNDEFINEDBUFFER;
 
     if (CONTIGUOUS_BUFFER == (*buffer)->type) {
-        __code = contiguous_buffer_allocate_internals(*buffer);
+        __code = contiguous_buffer_allocate_internals(*buffer); // Allocation of memory buffer of [list_element]s
     } else if (LINKED_BUFFER == (*buffer)->type) {
         // NOT IMPLEMENTED YET!
     } 
@@ -81,6 +83,7 @@ status_code list_allocate(list **buffer, list_type type,
     return __code;
 }
 
+// Free ALL allocated memory buffers
 status_code list_deallocate(list **buffer) {
     if (NULL == buffer || NULL == *buffer || 
         NULL == (*buffer)->elements || NULL == (*buffer)->operations ||
@@ -91,7 +94,7 @@ status_code list_deallocate(list **buffer) {
     status_code __code = EINCOMPATTYPE;
 
     if (CONTIGUOUS_BUFFER == (*buffer)->type) {
-        __code = contiguous_buffer_deallocate_internals(*buffer);
+        __code = contiguous_buffer_deallocate_internals(*buffer); // Deallocation of [list_element]s buffer
     } else if (LINKED_BUFFER == (*buffer)->type) {
         // NOT IMPLEMENTED YET!
     } else {
@@ -110,6 +113,8 @@ status_code list_deallocate(list **buffer) {
     return __code;
 }
 
+// Initialize the [list_operations] of the list with the correct set of functions.
+// CONTIGUOUS_BUFFER function table or LINKED_BUFFER function table
 status_code list_initialize(list *buffer) {
     if (NULL == buffer || NULL == buffer->elements
                 || NULL == buffer->operations) {
@@ -170,6 +175,7 @@ status_code list_set_operations(list *buffer, list_operations *operations) {
     return PASS;
 }
 
+// Get the address of [list]'s initialized operations pointer on the passed [list_operations]
 status_code list_get_operations(list *buffer, list_operations **operations) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == operations) {

@@ -28,10 +28,10 @@
 //              [doubly_linked_buffer - circular_linked_buffer - unrolled_linked_buffer]
 //
 // NB:
-// * the framework uses a [list_element **] rather than a [list_element *]; because
-// it enables navigating the virtual memory buffer using NULL pointer delimiters after
-// allocating memory using `calloc` or using the combination [`malloc` + `memset(buffer, 0)`].
-// * using the [list_element *] only; would require the length to be valid.
+// * Starting from [list *] that you declare, the framework allocates a struct list 
+// (incomplete type that you can't access), and then uses a [list_element *]
+// living inside struct list as the main pointer that allocates the memory buffer
+// of [list_element]s using `calloc` or using the combination [`malloc` + `memset(buffer, 0)`].
 
 #ifndef _LIST_H_
 #define _LIST_H_
@@ -50,7 +50,7 @@ extern "C" {
 #endif
 
 struct list_element {
-  void *data;
+  void *data; // Generic pointer to actual data of type: (void *)
   typed_pointer metadata;
   uint64_t size;
   status_code (*compare)(list_element *, list_element *);
@@ -58,9 +58,9 @@ struct list_element {
 };
 
 struct iterator_info {
-  uint64_t index;
-  uint64_t length;
-  uint64_t rate;
+  uint64_t index; // Index to start iteration from
+  uint64_t length; // Size of the buffer to-be-iterated
+  uint64_t rate; // Amount of elements processed in each iteration
   typed_pointer metadata;
 };
 
