@@ -175,7 +175,7 @@ status_code list_set_operations(list *buffer, list_operations *operations) {
     return PASS;
 }
 
-// Get the address of [list]'s initialized operations pointer on the passed [list_operations]
+// Get data (address) of [list_operations *] field within [struct list]
 status_code list_get_operations(list *buffer, list_operations **operations) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == operations) {
@@ -187,6 +187,7 @@ status_code list_get_operations(list *buffer, list_operations **operations) {
     return PASS;
 }
 
+// Get data (of type unsigned int64) of [position] field within [struct list]
 status_code list_get_position(list *buffer, uint64_t *position) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == position) {
@@ -198,6 +199,7 @@ status_code list_get_position(list *buffer, uint64_t *position) {
     return PASS;
 }
 
+// Get data (of type unsigned int64) of [capacity] field within [struct list]
 status_code list_get_capacity(list *buffer, uint64_t *capacity) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == capacity) {
@@ -242,6 +244,7 @@ status_code list_get_type(list *buffer, list_type *type) {
     return PASS;
 }
 
+// Get a reference (address) to [position] field within [struct list]
 status_code list_get_position_address(list *buffer, const uint64_t **position) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == position) {
@@ -253,6 +256,7 @@ status_code list_get_position_address(list *buffer, const uint64_t **position) {
     return PASS;
 }
 
+// Get a reference (address) to [capacity] field within [struct list]
 status_code list_get_capacity_address(list *buffer, const uint64_t **capacity) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == capacity) {
@@ -287,6 +291,7 @@ status_code list_get_memory_buffer_address(list *buffer,
     return PASS;
 }
 
+// Get a reference to [list_operations *] field within [struct list]
 status_code list_get_operations_address(list *buffer, const list_operations ***operations) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == operations) {
