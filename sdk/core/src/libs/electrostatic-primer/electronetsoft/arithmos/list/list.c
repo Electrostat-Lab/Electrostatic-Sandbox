@@ -175,7 +175,7 @@ status_code list_set_operations(list *buffer, list_operations *operations) {
     return PASS;
 }
 
-// Get data (address) of [list_operations *] field within [struct list]
+// Get the value of [list_operations *] (of type memory address) from within [struct list]
 status_code list_get_operations(list *buffer, list_operations **operations) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == operations) {
@@ -187,7 +187,7 @@ status_code list_get_operations(list *buffer, list_operations **operations) {
     return PASS;
 }
 
-// Get data (of type unsigned int64) of [position] field within [struct list]
+// Get value (of type unsigned int64) of [position] field within [struct list]
 status_code list_get_position(list *buffer, uint64_t *position) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == position) {
@@ -199,7 +199,7 @@ status_code list_get_position(list *buffer, uint64_t *position) {
     return PASS;
 }
 
-// Get data (of type unsigned int64) of [capacity] field within [struct list]
+// Get value (of type unsigned int64) of [capacity] field within [struct list]
 status_code list_get_capacity(list *buffer, uint64_t *capacity) {
     if (NULL == buffer || NULL == buffer->elements 
         || NULL == capacity) {
