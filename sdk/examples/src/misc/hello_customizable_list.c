@@ -30,9 +30,11 @@ in "list.h" header file
     to shift the elements yourself, empty that place and then insert
 5) All operations return a status code to check for errors (separated from main() return)
 6) Position is the index of the element to-be-added (last added element + 1)
-7) You can use Position as the size of elements containing actual data at any time
-    but you have to get it first using list_get_position() and update it
-    every time before using it (the function get you a copy of its value)
+7) You can use Position (of struct list) as the size of elements containing actual data 
+    by either using list_get_position_address() to retrieve a copy of the reference
+    to the Position of your own [struct list] or doing it the hard way by using 
+    list_get_position() to retrieve a copy of position value and updating it every time 
+    before using it
 8) Compiling and valgrind-testing using electrostatic-sandbox commands are down below
 9) iterator_info is a struct used solely for iteartion on the list
     (not used here because of simplicity of this program)
