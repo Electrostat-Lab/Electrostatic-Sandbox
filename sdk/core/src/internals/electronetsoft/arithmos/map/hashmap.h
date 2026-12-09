@@ -8,10 +8,30 @@
 extern "C" {
 #endif
 
-status_code hashmap_allocate_internals(map *hashmap, collision_scheme col_scheme);
+status_code hashmap_remove_all(map *,
+                            typed_pointer *, uint64_t);
+status_code hashmap_remove(map *, typed_pointer);
+status_code hashmap_remove_by_hash(map *hashmap, hash_component hasher);
+status_code hashmap_iterator(map *,
+                             status_code (*callback)(map *, map_element *));
+status_code hashmap_insert_all(map *,
+                            map_element *, 
+                            uint64_t);
+status_code hashmap_insert(map *,
+                          map_element *);
+status_code hashmap_rehash(map *, uint64_t);
+status_code hashmap_get_lambda_factor(map *, float *);
+status_code hashmap_contains_all(map *,
+                                 typed_pointer *, uint64_t);
+status_code hashmap_contains(map *, typed_pointer);
+status_code hashmap_get(map *,
+                        typed_pointer,
+                        map_element *);
+status_code hashmap_get_raw(map *,
+                            typed_pointer,
+                            map_element *);
+status_code hashmap_allocate_internals(map *, collision_scheme);
 status_code hashmap_deallocate_internals(map *);
-status_code hashmap_initialize(map *);
-
 
 #ifdef __cplusplus
 };
