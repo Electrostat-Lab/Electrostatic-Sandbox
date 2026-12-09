@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <time.h>
 
-status_code find_boyer_moore(text in, text pattern, text_substring *out) {
+status_code find_boyer_moore(text in, text pattern, text_string *out) {
     // preprocessor automata -- Validate the input params
     if (NULL == in.chars || NULL == in.operations ||
         NULL == out || in.length == 0) {
@@ -31,12 +31,6 @@ status_code find_boyer_moore(text in, text pattern, text_substring *out) {
 
     status_code __code = map_allocate(&hashmap, MAP_TYPE_HASHMAP, ALLOW_DUPLICATES);
     if (PASS != __code) {
-        return __code;
-    }
-
-    __code = map_initialize(hashmap);
-    if (PASS != __code) {
-        map_deallocate(&hashmap);
         return __code;
     }
 
@@ -83,7 +77,7 @@ status_code find_boyer_moore(text in, text pattern, text_substring *out) {
     // initialize a looking glass heuristic looker
     // starting from the rightmost character of the pattern
     // and the text comparing corresponding characters
-    text_substring looking_glass = {
+    text_string looking_glass = {
         .start_index = (pattern.length - 1),
         .length = in.length
     };
@@ -103,7 +97,7 @@ status_code find_boyer_moore(text in, text pattern, text_substring *out) {
                 // try to locate the character elsewhere in the pattern
                 // using a lookup hashtable
                 char __key[2] = {in.chars[looking_glass.start_index], '\0'};
-                __code = hashmap->operations->get(hashmap, (typed_pointer) {
+                __code = map_get(hashmap, (typed_pointer) {
                         .address.str = __key,
                         .type = TYPE_STR
                 }, &element);

@@ -1,7 +1,7 @@
 #include <electronetsoft/arithmos/patterns/pattern_matching.h>
 #include <time.h>
 
-status_code find_brute(text in, text pattern, text_substring *out) {
+status_code find_brute(text in, text pattern, text_string *out) {
     // preprocessor automata -- Validate the input params
     if (NULL == in.chars || NULL == in.operations ||
             NULL == out || in.length == 0) {
@@ -21,7 +21,7 @@ status_code find_brute(text in, text pattern, text_substring *out) {
 
     // a prefix string to the last text chunk
     // (that last text chunk is of size equal to the pattern size)
-    text_substring prefix = {
+    text_string prefix = {
         .length = in.length - pattern.length
     };
 

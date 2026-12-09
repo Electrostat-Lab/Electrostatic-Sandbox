@@ -57,7 +57,7 @@ static inline status_code __eval_pattern(text in, text pattern, size_t leading_i
 
 static inline status_code __sigma_locate_pattern(map *hashmap, text in,
                                                  text pattern,
-                                                 text_substring *out) {
+                                                 text_string *out) {
 
     status_code __code;
     map_element __element = {0};
@@ -66,7 +66,7 @@ static inline status_code __sigma_locate_pattern(map *hashmap, text in,
     size_t leading_index = 0;
     char initial_char[2] = {pattern.chars[0], '\0'};
 
-    __code = hashmap->operations->get_raw(hashmap, (typed_pointer) {
+    __code = map_get_raw(hashmap, (typed_pointer) {
             .address.str = (char *) initial_char,
             .type = TYPE_STR
     }, &__element);
@@ -82,7 +82,7 @@ static inline status_code __sigma_locate_pattern(map *hashmap, text in,
         }
 
         for (uint64_t j = 0; j < __buffer->position; j++) {
-            __code = __buffer->operations->get(__buffer, j, &__list_element);
+            __code = list_get(__buffer, j, &__list_element);
             if (PASS != __code) {
                 if (j == __buffer->position - 1) {
                     return ENOELEMENT;
@@ -141,7 +141,7 @@ static inline status_code __sigma_locate_pattern(map *hashmap, text in,
     return PASS;
 }
 
-status_code find_sigma_locator(text in, text pattern, text_substring *out) {
+status_code find_sigma_locator(text in, text pattern, text_string *out) {
     // preprocessor automata -- Validate the input params
     if (NULL == in.chars || NULL == in.operations ||
         NULL == out || in.length <= 0) {
@@ -204,13 +204,7 @@ status_code find_sigma_locator(text in, text pattern, text_substring *out) {
     if (PASS != __code) {
         return __code;
     }
-
-    __code = map_initialize(hashmap);
-    if (PASS != __code) {
-        map_deallocate(&hashmap);
-        return __code;
-    }
-
+    
     char *__keys_buffer = alloca(sizeof(char) * in.length * 2);
     size_t *__indices_buffer = alloca(sizeof(size_t) * in.length);
 
