@@ -54,14 +54,14 @@ in "list.h" header file
 status_code S_CODE = PASS;
 
 // Very simple iterator that only prints values of list (in context of this program only)
-static status_code printListValues(list *userList, list_operations *ops, const uint64_t *pos)
+static status_code printListValues(list *userList, const uint64_t *pos)
 {
     // temporary list_element to recieve contents of the selected element in the loop
     list_element tmp_selected = {0};
 
     for (int i = 0; i < *pos; i++)
     {
-        S_CODE = ops->get(userList, i, &tmp_selected);
+        S_CODE = list_get(userList, i, &tmp_selected);
         if (PASS != S_CODE) // Check for getting the selected element
         {
             return S_CODE;
@@ -102,25 +102,6 @@ int main(void)
     {
         return S_CODE;
     }
-    
-
-    // STEP 2) Initialize the function table operations based on the type
-    S_CODE = list_initialize(myList);
-    if (PASS != S_CODE)
-    {
-        list_deallocate(&myList);
-        return S_CODE;
-    }
-
-
-    // STEP 3) Get the correct operations (initialized above) using a pointer of your own
-    list_operations *operations = NULL;
-    S_CODE = list_get_operations(myList, &operations);
-    if (PASS != S_CODE)
-    {
-        list_deallocate(&myList);
-        return S_CODE;
-    }
 
 
     // Get the current list capacity ("size") using a pointer of your own
@@ -136,7 +117,7 @@ int main(void)
     // Add myData to the allocated list buffer
     for (int i = 0; i < *capacity; i++)
     {
-        if (PASS != operations->add(myList, &myData[i]))
+        if (PASS != list_add(myList, &myData[i]))
         {
             printf("ERROR: Could not add an item\n");
             list_deallocate(&myList);
@@ -155,7 +136,7 @@ int main(void)
     printf("List initialized with data!\n");
     printf("Index of next element to be added : [%lu]\n", *position);
     
-    S_CODE = printListValues(myList, operations, position);
+    S_CODE = printListValues(myList, position);
     if (PASS != S_CODE)
     {
         list_deallocate(&myList);
@@ -167,7 +148,7 @@ int main(void)
     list_element newLast_element = {0};
     newLast_element.data = &newLast_int;
 
-    if (PASS != operations->add(myList, &newLast_element))
+    if (PASS != list_add(myList, &newLast_element))
     {
         printf("ERROR: Could not add an item\n");
         list_deallocate(&myList);
@@ -177,7 +158,7 @@ int main(void)
     printf("Added 99 at the end!\n");
     printf("Index of next element to be added : [%lu]\n", *position);
 
-    S_CODE = printListValues(myList, operations, position);
+    S_CODE = printListValues(myList, position);
     if (PASS != S_CODE)
     {
         list_deallocate(&myList);
@@ -190,7 +171,7 @@ int main(void)
     list_element newMid_element = {0};
     newMid_element.data = newMid_int;
 
-    if (PASS != operations->insert_overwrite(myList, &newMid_element, 5))
+    if (PASS != list_insert_overwrite(myList, &newMid_element, 5))
     {
         printf("ERROR: Could not insert an item\n");
         list_deallocate(&myList);
@@ -200,7 +181,7 @@ int main(void)
     printf("Inserted 67 in index 5!\n");
     printf("Index of next element to be added : [%lu]\n", *position);
 
-    S_CODE = printListValues(myList, operations, position);
+    S_CODE = printListValues(myList, position);
     if (PASS != S_CODE)
     {
         list_deallocate(&myList);
@@ -208,7 +189,7 @@ int main(void)
     }
 
     // Delete the second element
-    if (PASS != operations->remove_by_index(myList, 1))
+    if (PASS != list_remove_by_index(myList, 1))
     {
         printf("ERROR: Could not delete an item\n");
         list_deallocate(&myList);
@@ -218,7 +199,7 @@ int main(void)
     printf("Deleted the second element!\n");
     printf("Index of next element to be added : [%lu]\n", *position);
 
-    S_CODE = printListValues(myList, operations, position);
+    S_CODE = printListValues(myList, position);
     if (PASS != S_CODE)
     {
         list_deallocate(&myList);

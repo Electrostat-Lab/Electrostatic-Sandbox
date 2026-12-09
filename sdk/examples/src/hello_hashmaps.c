@@ -29,13 +29,6 @@ int main() {
         return __code;
     }
 
-    __code = map_initialize(hashmap);
-    if (PASS != __code) {
-        fprintf(stdout, "%d\n", __code);
-        map_deallocate(&hashmap);
-        return __code;
-    }
-
     typed_pointer __key_0 = (typed_pointer) {
         .address.str = "test_hashes",
         .type = TYPE_STR
@@ -51,14 +44,7 @@ int main() {
         .type = TYPE_STR
     };
 
-    map_operations *operations = NULL;
-    __code = map_get_operations(hashmap, &operations);
-    if (PASS != __code) {
-        map_deallocate(&hashmap);
-        return __code;
-    }
-
-    __code = operations->insert(hashmap, &((map_element) {
+    __code = map_insert(hashmap, &((map_element) {
         .key = __key_0,
         .value = ((list_element) {
             .type = ELEMENT_MAP_ITEM,
@@ -73,7 +59,7 @@ int main() {
                 RED "Inserting Failed: Buffer Exists; Data Updated!" RESET, __code);
     }
 
-    __code = operations->insert(hashmap, &((map_element) {
+    __code = map_insert(hashmap, &((map_element) {
             .key = __key_1,
             .value = ((list_element) {
                     .type = ELEMENT_MAP_ITEM,
@@ -88,7 +74,7 @@ int main() {
                 RED "Inserting Failed: Buffer Exists; Data Updated!" RESET, __code);
     }
 
-    __code = operations->insert(hashmap, &((map_element) {
+    __code = map_insert(hashmap, &((map_element) {
             .key = __key_2,
             .value = ((list_element) {
                     .type = ELEMENT_MAP_ITEM,
@@ -103,7 +89,7 @@ int main() {
                 RED "Inserting Failed: Buffer Exists; Data Updated!" RESET, __code);
     }
 
-    __code = operations->insert(hashmap, &((map_element) {
+    __code = map_insert(hashmap, &((map_element) {
             .key = __key_0,
             .value = ((list_element) {
                     .type = ELEMENT_MAP_ITEM,
@@ -120,7 +106,7 @@ int main() {
 
     map_element out = {
     };
-    __code = operations->get(hashmap, __key_0, &out);
+    __code = map_get(hashmap, __key_0, &out);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Error while retrieving the Map item!", __code);
@@ -129,7 +115,7 @@ int main() {
                 (const char *) out.value.data);
     }
 
-    __code = operations->iterator(hashmap, &iterator_callback);
+    __code = map_iterator(hashmap, &iterator_callback);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Iterating has failed!", __code);
@@ -137,13 +123,13 @@ int main() {
         fprintf(stdout, "Iterated successfully!\n");
     }
 
-   __code = operations->remove(hashmap, __key_0);
+   __code = map_remove(hashmap, __key_0);
    if (PASS != __code) {
        fprintf(stderr, "%s %d\n",
                "Error while retrieving the Map item!", __code);
    }
 
-    __code = operations->contains_all(hashmap,
+    __code = map_contains_all(hashmap,
     (typed_pointer[]) {
             __key_1, __key_2
     }, 2);
@@ -154,7 +140,7 @@ int main() {
         fprintf(stdout, GREEN "Contains Passed!\n" RESET);
     }
 
-    __code = operations->get(hashmap, __key_0, &out);
+    __code = map_get(hashmap, __key_0, &out);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Error while retrieving the Map item!", __code);
@@ -163,7 +149,7 @@ int main() {
                 (const char *) out.value.data);
     }
 
-    __code = operations->rehash(hashmap, hashmap_get_capacity(hashmap) << 4);
+    __code = map_rehash(hashmap, hashmap_get_capacity(hashmap) << 4);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Resizing has failed!", __code);
@@ -172,7 +158,7 @@ int main() {
                 hashmap_get_capacity(hashmap));
     }
 
-    __code = operations->rehash(hashmap, hashmap_get_capacity(hashmap) << 4);
+    __code = map_rehash(hashmap, hashmap_get_capacity(hashmap) << 4);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Resizing has failed!", __code);
@@ -181,7 +167,7 @@ int main() {
                 hashmap_get_capacity(hashmap));
     }
 
-    __code = operations->rehash(hashmap, hashmap_get_capacity(hashmap) << 4);
+    __code = map_rehash(hashmap, hashmap_get_capacity(hashmap) << 4);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Resizing has failed!", __code);
@@ -190,7 +176,7 @@ int main() {
                 hashmap_get_capacity(hashmap));
     }
 
-    __code = operations->get(hashmap, __key_0, &out);
+    __code = map_get(hashmap, __key_0, &out);
     if (PASS != __code) {
         fprintf(stderr, "%s %d\n",
                 "Error while retrieving the Map item!", __code);
