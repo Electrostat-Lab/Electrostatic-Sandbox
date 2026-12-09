@@ -29,7 +29,7 @@ status_code automaton_transit(automaton *machine, automaton_component *comp) {
     status_code __code;
 
     if (machine->is_deterministic) {
-        __code = machine->hashmap->operations->get(machine->hashmap, p, &element);
+        __code = map_get(machine->hashmap, p, &element);
         if (PASS == __code) {
             machine->transition_callback.transition_failure(comp, INVALID_OP);
             return INVALID_OP;
