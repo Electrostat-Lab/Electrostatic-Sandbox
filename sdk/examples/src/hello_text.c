@@ -8,7 +8,6 @@
 
 int main(void) {
     // 1. Prepare the source text
-    text_operations __text_op = {0};
 
     const char *source_cstr = "LOCUS       AB664334                 555 bp    DNA     linear   BCT 06-MAR-2012\n"
                               "DEFINITION  Helicobacter pylori cagA gene for cytotoxin associated protein A,\n"
@@ -501,18 +500,16 @@ int main(void) {
     text in = {
             .chars = (char *)source_cstr,
             .length = strlen(source_cstr),
-            .operations = &__text_op // Replace with your library's text operations table if required by validation
     };
     // 2. Prepare the pattern to search for
     const char *pattern_cstr = "caagaattga ctcgtagaat";
     text pattern = {
             .chars = (char *)pattern_cstr,
             .length = strlen(pattern_cstr),
-            .operations = &__text_op // Replace with valid operations pointer if required
     };
 
     // 3. Output structure to receive the result
-    text_substring out = {0};
+    text_string out = {0};
 
     // 4. Run the Boyer-Moore search function
     status_code result = find_sigma_locator(in, pattern, &out);

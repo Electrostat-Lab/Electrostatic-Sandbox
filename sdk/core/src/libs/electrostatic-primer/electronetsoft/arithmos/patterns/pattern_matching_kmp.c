@@ -40,13 +40,12 @@ static inline status_code __kmp_failure(text pattern, size_t *failure) {
 
 status_code find_kmp(text in, text pattern, text_string *out) {
     // preprocessor automata -- Validate the input params
-    if (NULL == in.chars || NULL == in.operations ||
+    if (NULL == in.chars ||
         NULL == out || in.length <= 0) {
         return EUNDEFINEDBUFFER;
     }
 
-    if (NULL == pattern.chars ||
-        NULL == pattern.operations || pattern.length <= 0) {
+    if (NULL == pattern.chars || pattern.length <= 0) {
         return EUNDEFINEDBUFFER;
     }
 

@@ -21,7 +21,6 @@ struct text {
     uint64_t length;
     uint64_t position;
     bool override_position;
-    text_operations *operations;
 };
 
 struct text_string {

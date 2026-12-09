@@ -137,7 +137,6 @@ typedef enum {
 } element_type;
 
 typedef struct text (text);
-typedef struct text_operations (text_operations);
 typedef struct text_string (text_string);
 
 typedef struct eca (eca);
