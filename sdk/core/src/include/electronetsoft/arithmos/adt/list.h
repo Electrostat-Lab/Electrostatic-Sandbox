@@ -18,7 +18,7 @@
 //
 // Hierarchial architectural pattern for "List" Abstract Data Type in Arithmos:
 //                             ADT Layer ## list ##
-// [struct list - struct list_element - struct list_function_table - enum list_type]
+// [struct list - struct list_element - list-functions - enum list_type]
 //         ----Sortables AND Searchables (Pre-sorted and Non-sorted)----
 //      [Note: Sorting and Searching algorithms are separated in another utilities.]
 // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||| ## Specializations
@@ -69,35 +69,10 @@ struct list_processors {
   status_code (*on_collision_overwrite)(list *, uint64_t, list_element *);
 };
 
-struct list_operations {
-  status_code (*contains)(list *, list_element *);
-  status_code (*compare)(list *, list_element *);
-  status_code (*iterator)(list *, iterator_info,
-          status_code (*callback)(list *, iterator_info, list_element *));
-  status_code (*add)(list *, list_element *);
-  status_code (*insert)(list *, list_element *, uint64_t);
-  status_code (*insert_overwrite)(list *, list_element *, uint64_t);
-  status_code (*get)(list *, uint64_t, list_element *);
-  status_code (*index_of)(list *, list_element *, uint64_t *);
-  status_code (*calculate_resize)(list *, uint64_t, uint16_t, void *);
-  status_code (*update_buffer_size)(list *, uint64_t, void *);
-  status_code (*remove_by_element)(list *, list_element *);
-  status_code (*remove_by_index)(list *, uint64_t);
-  status_code (*contains_all)(list *, list_element *, uint64_t);
-  status_code (*add_all)(list *, list_element *, uint64_t);
-  status_code (*remove_all)(list *, list_element *, uint64_t);
-  status_code (*retains_all)(list *, list_element *, uint64_t);
-  status_code (*get_start_address)(list *, list_element **);
-  status_code (*get_end_address)(list *, list_element **);
-};
-
 status_code list_allocate(list **, list_type, collision_scheme, uint64_t);
 status_code list_deallocate(list **);
 
-status_code list_initialize(list *);
-
 status_code list_set_collision_scheme(list *, collision_scheme);
-status_code list_set_operations(list *, list_operations *);
 
 status_code list_get_collision_scheme(list *, collision_scheme *);
 status_code list_get_position(list *, uint64_t *);
@@ -112,8 +87,26 @@ status_code list_get_memory_buffer(list *, memory_partition *);
 status_code list_get_memory_buffer_address(list *, const memory_partition **);
 
 status_code list_get_type(list *, list_type *);
-status_code list_get_operations(list *, list_operations **);
-status_code list_get_operations_address(list *, const list_operations ***);
+
+status_code list_contains(list *, list_element *);
+status_code list_compare(list *, list_element *);
+status_code list_iterator(list *, iterator_info,
+        status_code (*callback)(list *, iterator_info, list_element *));
+status_code list_add(list *, list_element *);
+status_code list_insert(list *, list_element *, uint64_t);
+status_code list_insert_overwrite(list *, list_element *, uint64_t);
+status_code list_get(list *, uint64_t, list_element *);
+status_code list_index_of(list *, list_element *, uint64_t *);
+status_code list_calculate_resize(list *, uint64_t, uint16_t, void *);
+status_code list_update_buffer_size(list *, uint64_t, void *);
+status_code list_remove_by_element(list *, list_element *);
+status_code list_remove_by_index(list *, uint64_t);
+status_code list_contains_all(list *, list_element *, uint64_t);
+status_code list_add_all(list *, list_element *, uint64_t);
+status_code list_remove_all(list *, list_element *, uint64_t);
+status_code list_retains_all(list *, list_element *, uint64_t);
+status_code list_get_start_address(list *, list_element **);
+status_code list_get_end_address(list *, list_element **);
 
 #ifdef __cplusplus
 }
