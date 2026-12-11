@@ -38,7 +38,7 @@ status_code contiguous_buffer_memory_update(list *);
 
 status_code contiguous_buffer_allocate_internals(list *);
 status_code contiguous_buffer_deallocate_internals(list *);
-status_code contiguous_buffer_initialize(list *);
+status_code contiguous_buffer_initialize(list *, list_element *, uint64_t);
 
 #ifdef __cplusplus
 };

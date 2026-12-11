@@ -72,6 +72,9 @@ struct list_processors {
 status_code list_allocate(list **, list_type, collision_scheme, uint64_t);
 status_code list_deallocate(list **);
 
+status_code list_initialize(list **, list_type, 
+            collision_scheme, list_element *, uint64_t);
+
 status_code list_set_collision_scheme(list *, collision_scheme);
 
 status_code list_get_collision_scheme(list *, collision_scheme *);
