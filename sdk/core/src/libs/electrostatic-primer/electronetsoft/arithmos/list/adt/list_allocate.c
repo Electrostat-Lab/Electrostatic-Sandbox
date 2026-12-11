@@ -3,7 +3,7 @@
 #include <electronetsoft/arithmos/adt/list.h>
 #include <electronetsoft/arithmos/list/contiguous_buffer.h>
 
-// Allocate struct [list] & its structs [list_operations] & [list_processors] 
+// Allocate struct [list] & its struct [list_processors] 
 // and use [list_element *] of [list] to allocate the memory buffer
 status_code list_allocate(list **buffer, list_type type, 
                           collision_scheme col_scheme, uint64_t capacity) {
@@ -64,32 +64,6 @@ status_code list_allocate(list **buffer, list_type type,
         free(*buffer);
         *buffer = NULL;
     }
-
-    return __code;
-}
-
-status_code list_deallocate(list **buffer) {
-    if (NULL == buffer || NULL == *buffer || 
-        NULL == (*buffer)->elements ||
-        NULL == (*buffer)->processors) {
-        return EUNDEFINEDBUFFER;
-    }
-
-    status_code __code = EINCOMPATTYPE;
-
-    if (CONTIGUOUS_BUFFER == (*buffer)->type) {
-        __code = contiguous_buffer_deallocate_internals(*buffer); // Deallocation of [list_element]s buffer
-    } else if (LINKED_BUFFER == (*buffer)->type) {
-        // NOT IMPLEMENTED YET!
-    } else {
-        return __code;
-    }
-
-    free((*buffer)->processors);
-    (*buffer)->processors = NULL;
-
-    free(*buffer);
-    *buffer = NULL;
 
     return __code;
 }
