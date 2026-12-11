@@ -29,24 +29,3 @@ status_code contiguous_buffer_add(list *buffer, list_element *element) {
     
     return __code;
 }
-
-status_code contiguous_buffer_add_all(list *buffer, list_element *elements, uint64_t n_elements) {
-    if (NULL == buffer || NULL == elements) {
-        return EUNDEFINEDBUFFER;
-    }
-
-    if (0 == n_elements) {
-        return EBUFFERTURNCATION;
-    }
-    
-    status_code __code;
-
-    for (uint64_t i = 0; i < n_elements; i++) {
-        __code = contiguous_buffer_add(buffer, elements + i);
-        if (PASS != __code) {
-            return __code;
-        }
-    }
-    
-    return PASS;
-}

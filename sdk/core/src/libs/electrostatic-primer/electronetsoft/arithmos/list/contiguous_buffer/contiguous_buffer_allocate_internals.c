@@ -31,14 +31,3 @@ status_code contiguous_buffer_allocate_internals(list *buffer) {
     return PASS;
 }
 
-status_code contiguous_buffer_deallocate_internals(list *buffer) {
-    if (NULL == buffer ||
-        NULL == buffer->elements) {
-        return EUNDEFINEDBUFFER;
-    }
-
-    free(buffer->elements);
-    buffer->elements = NULL;
-    
-    return PASS;
-}
