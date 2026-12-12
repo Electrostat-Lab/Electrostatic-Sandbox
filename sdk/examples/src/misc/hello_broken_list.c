@@ -65,27 +65,12 @@ int main() {
         buffer = NULL;
         return EUNDEFINEDBUFFER;
     }
-    
-    list_operations **operations = 
-                    ((list_operations **) (address + sizeof(void *)));
-    *operations = calloc(1, sizeof(list_operations));
-
-    if (NULL == *operations) {
-        free(*elements);
-        *elements = NULL;
-
-        free(buffer);
-        buffer = NULL;
-        return EUNDEFINEDBUFFER;
-    }
 
     list_processors **processors = 
                     ((list_processors **) (address + sizeof(void *) * 2));
     *processors = calloc(1, sizeof(list_processors));
 
     if (NULL == *processors) {
-        free(*operations);
-        *operations = NULL;
 
         free(*elements);
         *elements = NULL;
@@ -95,28 +80,9 @@ int main() {
         return EUNDEFINEDBUFFER;
     }
 
-    status_code __code = list_initialize(buffer);
-    if (PASS != __code) {
-        // you may deallocate on failure
-        // but you don't have to anymore
-        // as the API will reclaim the 
-        // resources it has obtained 
-        // earlier 
-        // However, if you do a deallocate(...)
-        // nothing will take action and the 
-        // command will fail safely without 
-        // a double free with a return status 
-        // of EUNDEFINEDBUFFER
-        fprintf(stderr, "Failed to initialize buffer %p %p %lu\n", 
-            *operations, *elements, *capacity);
-        list_deallocate(&buffer);
-        return __code;
-    }
-   
-
     // Get the address of the capacity
 
-    __code = (*operations)->add(buffer, &(list_element) {
+    status_code __code = list_add(buffer, &(list_element) {
         .data = "Hello Hacks!",
     });
     if (PASS != __code) {

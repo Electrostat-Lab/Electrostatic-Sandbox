@@ -10,7 +10,6 @@ extern "C" {
 
 struct map {
     list *adt;
-    map_operations *operations;
     map_processors *processors;
     uint64_t count;
     map_type type;

@@ -36,19 +36,6 @@ int main() {
     }
 
     // Preprocessing automata (initialization phase) -- list initialization
-    __code = list_initialize(buffer);
-    if (PASS != __code) {
-        fprintf(stderr, "Failed to initialize: %d\n", __code);
-        list_deallocate(&buffer);
-        return __code;
-    }
-
-    list_operations *operations;
-    __code = list_get_operations(buffer, &operations);
-    if (PASS != __code) {
-        list_deallocate(&buffer);
-        return __code;
-    }
 
     // Processing automata -- Data Write (adding items)
     status_code _code1 = PASS;
@@ -58,7 +45,7 @@ int main() {
         *test_data = 260 + i;
         element->data = test_data;
 
-        _code1 = operations->add(buffer, element);
+        _code1 = list_add(buffer, element);
         if (PASS != __code) {
             list_deallocate(&buffer);
             return __code;
@@ -73,7 +60,7 @@ int main() {
     }
 
     // Processing automata -- Data Read and Printing items
-    __code = operations->iterator(buffer,
+    __code = list_iterator(buffer,
                                 (iterator_info) {
                                     .index = 0,
                                     .length = *capacity,
@@ -86,13 +73,13 @@ int main() {
     }
 
     // Processing automata -- Test remove
-    __code = operations->remove_by_index(buffer, 10);
+    __code = list_remove_by_index(buffer, 10);
     if (PASS != __code) {
         perror("Failed to remove item\n");
         list_deallocate(&buffer);
         return __code;
     } 
-    __code = operations->iterator(buffer,
+    __code = list_iterator(buffer,
                                 (iterator_info) {
                                         .index = 0,
                                         .length = *capacity,

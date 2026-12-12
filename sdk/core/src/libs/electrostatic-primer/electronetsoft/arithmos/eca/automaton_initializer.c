@@ -24,12 +24,6 @@ status_code automaton_init(automaton *machine) {
         return __code;
     }
 
-    __code = map_initialize(machine->hashmap);
-    if (PASS != __code) {
-        map_deallocate(&(machine->hashmap));
-        return __code;
-    }
-
     // starting Identifiers
     machine->current_state.id =
             (UINT64_MAX << 8) | (UINT64_MAX >> ((sizeof(uint64_t) * 8) - 8));
@@ -47,7 +41,7 @@ status_code automaton_deinit(automaton *machine) {
 
     status_code __code;
 
-    __code = machine->hashmap->operations->iterator(machine->hashmap, &__iterator_callback);
+    __code = map_iterator(machine->hashmap, &__iterator_callback);
     if (PASS != __code) {
         return __code;
     }

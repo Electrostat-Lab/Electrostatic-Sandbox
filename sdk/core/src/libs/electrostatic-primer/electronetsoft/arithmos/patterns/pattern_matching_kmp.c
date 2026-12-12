@@ -8,7 +8,7 @@ static inline status_code __kmp_failure(text pattern, size_t *failure) {
         return EUNDEFINEDBUFFER;
     }
 
-    text_substring suffix = {
+    text_string suffix = {
         .start_index = 1,
         .length = pattern.length
     };
@@ -38,15 +38,14 @@ static inline status_code __kmp_failure(text pattern, size_t *failure) {
     return PASS;
 }
 
-status_code find_kmp(text in, text pattern, text_substring *out) {
+status_code find_kmp(text in, text pattern, text_string *out) {
     // preprocessor automata -- Validate the input params
-    if (NULL == in.chars || NULL == in.operations ||
+    if (NULL == in.chars ||
         NULL == out || in.length <= 0) {
         return EUNDEFINEDBUFFER;
     }
 
-    if (NULL == pattern.chars ||
-        NULL == pattern.operations || pattern.length <= 0) {
+    if (NULL == pattern.chars || pattern.length <= 0) {
         return EUNDEFINEDBUFFER;
     }
 
@@ -68,7 +67,7 @@ status_code find_kmp(text in, text pattern, text_substring *out) {
     // initialize a looking glass heuristic looker
     // starting from the rightmost character of the pattern
     // and the text comparing corresponding characters
-    text_substring prefix = {
+    text_string prefix = {
         .start_index = 0,
         .length = in.length
     };

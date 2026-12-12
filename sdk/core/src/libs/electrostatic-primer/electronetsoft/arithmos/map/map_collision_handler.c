@@ -17,18 +17,14 @@ status_code init_chain(list *buffer, list_element *header,
     }
 
     // Processing and Post automata (initialization phase) -- list initialization
-    __code = list_initialize(__separate_chain);
-    if (PASS != __code) {
-        return __code;
-    }
 
     // copy it to the buffer
-    __code = __separate_chain->operations->add(__separate_chain, header);
+    __code = list_add(__separate_chain, header);
     if (PASS != __code) {
         return __code;
     }
 
-    __code = __separate_chain->operations->add(__separate_chain, next);
+    __code = list_add(__separate_chain, next);
     if (PASS != __code) {
         return __code;
     }
@@ -41,7 +37,7 @@ status_code init_chain(list *buffer, list_element *header,
         .size = sizeof (list)
     };
 
-    __code = buffer->operations->insert_overwrite(buffer, &__chain_element, index);
+    __code = list_insert_overwrite(buffer, &__chain_element, index);
     if (PASS != __code) {
         return __code;
     }
