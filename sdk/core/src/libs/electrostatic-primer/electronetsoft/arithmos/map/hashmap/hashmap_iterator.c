@@ -19,12 +19,27 @@ status_code hashmap_iterator(map *hashmap,
         return EUNDEFINEDBUFFER;
     }
 
+    if (0 == hashmap->count) {
+        return EBUFFERTURNCATION;
+    }
+
     status_code __code;
     list *buffer = hashmap->adt;
     map_element element = {
          .value = NULL,
          .key = NULL
     };
+    //
+    // NB: Don't use [map::count] as the loop rate-limiting
+    // as this implies the total number of 
+    // insert calls rather than the size of the buffer
+    // which is particularly essential for the hashmaps
+    // as the capacity is always larger than the 
+    // added items, and the organization of the elements
+    // inside the virtual memory is congtiguously sporadic 
+    // and unpredictable, unlike the [contiguous_buffer]; 
+    // which imposes a contiguously contiguous organization.
+    // 
     for (uint64_t i = 0; i < hashmap->adt->capacity; i++) {
         if (ELEMENT_LIST != buffer->elements[i].type && 
                 ELEMENT_MAP_ITEM != buffer->elements[i].type) {
@@ -45,6 +60,7 @@ status_code hashmap_iterator(map *hashmap,
             }
             continue;
         }
+
         element.value = buffer->elements[i];
         element.key = buffer->elements[i].metadata;
         __code = callback(hashmap, &element);

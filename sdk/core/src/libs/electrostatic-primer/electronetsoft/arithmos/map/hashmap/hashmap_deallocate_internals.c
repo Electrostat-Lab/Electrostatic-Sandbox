@@ -10,26 +10,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-status_code hashmap_allocate_internals(map *hashmap, collision_scheme col_scheme) {
-    if (NULL == hashmap) {
-        return EUNDEFINEDBUFFER;
-    }
-
-    if (0 < hashmap->count || 
-            NULL != hashmap->adt) {
-        return EBUFFER_EXISTS;
-    }
-
-    status_code __code = list_allocate(&(hashmap->adt), CONTIGUOUS_BUFFER, col_scheme, 
-                                    (1024 << 2) + 1);
-    if (PASS != __code) {
-        return __code;
-    }
-
-    hashmap->adt->col_scheme = col_scheme;
-    return PASS;
-}
-
 status_code hashmap_deallocate_internals(map *hashmap) {
     if (NULL == hashmap || NULL == hashmap->adt) {
         return EUNDEFINEDBUFFER;
@@ -54,7 +34,7 @@ status_code hashmap_deallocate_internals(map *hashmap) {
         list *__buffer = buffer->elements[i].data;
         __code = list_deallocate(&__buffer);
         if (PASS != __code) {
-            return list_deallocate(&buffer);
+            return list_deallocate(&(hashmap->adt));
         }
     }
 

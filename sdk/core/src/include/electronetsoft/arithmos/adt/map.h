@@ -34,6 +34,9 @@ struct map_processors {
 status_code map_allocate(map **, map_type, collision_scheme);
 status_code map_deallocate(map **);
 
+status_code map_initialize(map **, map_type, 
+            collision_scheme, map_element *, uint64_t);
+
 status_code map_get_adt(map *, const list **);
 
 status_code map_insert(map *, map_element *);

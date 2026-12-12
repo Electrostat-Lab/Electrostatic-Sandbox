@@ -36,6 +36,21 @@ int main() {
         return __code;
     }
 
+    //
+    // Alternatively, you may use this syntax too
+    //
+    // status_code __code = list_initialize(&buffer, CONTIGUOUS_BUFFER, 
+    //  ALLOW_DUPLICATES, 
+    // (list_element[N_ELEMENTS]) {
+    //     (list_element) {
+    //         .data = "Hello",
+    //     },  
+    //     (list_element) {
+    //         .data = "List Initializer",
+    //     }
+    // }, N_ELEMENTS);
+    //
+
     const uint64_t *capacity = NULL;
     __code = list_get_capacity_address(buffer, &capacity);
     if (PASS != __code) {

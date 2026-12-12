@@ -3,6 +3,8 @@
 
 #include <electronetsoft/util/types.h>
 #include <electronetsoft/arithmos/adt/map.h>
+#include <stdint.h>
+#include <sys/types.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,8 +32,11 @@ status_code hashmap_get(map *,
 status_code hashmap_get_raw(map *,
                             typed_pointer,
                             map_element *);
-status_code hashmap_allocate_internals(map *, collision_scheme);
+status_code hashmap_allocate_internals(map *);
 status_code hashmap_deallocate_internals(map *);
+
+status_code hashmap_initialize(map *, map_element *, uint64_t);
+status_code hashmap_on_collision(list *, uint64_t, list_element *);
 
 #ifdef __cplusplus
 };
