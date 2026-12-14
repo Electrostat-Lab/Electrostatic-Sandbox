@@ -22,8 +22,6 @@ static inline void on_assertion_failure(unit_test *test) {
 }
 
 int main() {
-    list_operations operations = {
-    };
     
     list *buffer = NULL;
 
@@ -37,13 +35,6 @@ int main() {
     // automatically stack-allocate a block for the unit test data
     list_element element = {
     };
-
-    __code = list_initialize(buffer);
-    if (PASS == __code) {
-        fprintf(stdout, GREEN "Unit tests buffer init has succeeded!\n" RESET);
-    } else {
-        fprintf(stderr, RED "Unit tests buffer init has failed with error = %i\n" RESET, __code);
-    }
     
     unit_test test = {
       .inputs = NULL,

@@ -49,11 +49,10 @@ int64_t test(unit_test *test) {
 }
 
 status_code test_units(list *units) {
-    if (rvalue(units) == NULL
-        || rvalue(units->operations) == NULL) {
+    if (rvalue(units) == NULL) {
         return EUNDEFINEDBUFFER;
     }
-    return units->operations->iterator(units, (iterator_info) {
+    return list_iterator(units, (iterator_info) {
        .index = 0,
        .length = units->position,
        .rate = 1
@@ -61,10 +60,10 @@ status_code test_units(list *units) {
 }
 
 status_code assert_test_units(list *units) {
-    if (units == NULL || units->operations == NULL) {
+    if (units == NULL) {
         return EUNDEFINEDBUFFER;
     }
-    return units->operations->iterator(units, (iterator_info) {
+    return list_iterator(units, (iterator_info) {
        .index = 0,
        .length = units->position,
        .rate = 1
@@ -94,25 +93,25 @@ status_code assert_test(unit_test *test) {
 }
 
 status_code add_unit_test(list *units, unit_test *test, list_element *element) {
-    if (units == NULL || units->operations == NULL || test == NULL) {
+    if (units == NULL || test == NULL) {
         return EUNDEFINEDBUFFER;
     }
     
     element->data = test;
     element->size = HASHED_TYPE;
     
-    return units->operations->add(units, element);
+    return list_add(units, element);
 }
 
 status_code remove_unit_test(list *units, list_element *element) {
-    if (units == NULL || units->operations == NULL
+    if (units == NULL
         || element == NULL || element->data == NULL) {
         return EUNDEFINEDBUFFER;
     }
     if (element->size != HASHED_TYPE) {
         return EINCOMPATTYPE;
     }
-    return units->operations->remove_by_element(units, element);
+    return list_remove_by_element(units, element);
 }
 
 status_code add_unit_tests(list *units, unit_test **tests, list_element **elements) {

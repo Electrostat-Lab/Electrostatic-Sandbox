@@ -82,6 +82,12 @@ jobs:
         - name: Testing "hello_customizable_list.c"
           run: ./helper-scripts/ci-cd/test-electrostatic.sh "misc/hello_customizable_list.c" "hello-simple-list"
 
+        - name: Testing "hello_list_init.c"
+          run: ./helper-scripts/ci-cd/test-electrostatic.sh "misc/hello_list_init.c" "hello-list-init"
+
+        - name: Testing "hello_map_init.c"
+          run: ./helper-scripts/ci-cd/test-electrostatic.sh "misc/hello_map_init.c" "hello-map-init"
+
         - name: Testing "hello_hashmaps.c"
           run: ./helper-scripts/ci-cd/test-electrostatic.sh "hello_hashmaps.c" "hello-hashmaps"
 

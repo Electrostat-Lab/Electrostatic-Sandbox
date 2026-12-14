@@ -120,7 +120,6 @@ typedef enum map_type {
     MAP_TYPE_HASHMAP = COLUMN_CONVENTION_ITERATOR - 1,
     MAP_TYPE_TREEMAP = MAP_TYPE_HASHMAP - 1
 } map_type;
-typedef struct map_operations (map_operations);
 typedef struct map_processors (map_processors);
 typedef struct hash_component (hash_component);
 
@@ -138,8 +137,7 @@ typedef enum {
 } element_type;
 
 typedef struct text (text);
-typedef struct text_operations (text_operations);
-typedef struct text_substring (text_substring);
+typedef struct text_string (text_string);
 
 typedef struct eca (eca);
 typedef struct eca_function_table (eca_function_table);
@@ -182,8 +180,6 @@ typedef enum list_type {
 
 // The data unit acceptable by the operations of ADT list. It includes a (void *data) pointer to the actual data
 typedef struct list_element (list_element);
-// Function table of ADT list operations
-typedef struct list_operations (list_operations);
 // Function table of command-state functions for user applications
 typedef struct list_processors (list_processors);
 

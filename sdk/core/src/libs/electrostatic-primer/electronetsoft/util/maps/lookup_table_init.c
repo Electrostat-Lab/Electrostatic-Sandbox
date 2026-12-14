@@ -1,3 +1,4 @@
+#include "electronetsoft/arithmos/adt/map.h"
 #include <electronetsoft/util/types.h>
 #include <electronetsoft/util/maps/lookup_table_util.h>
 #include <electronetsoft/arithmos/map/map_companion.h>
@@ -8,8 +9,7 @@ status_code lookup_table_init(map *hashmap,
                               lookup_buffer buffer,
                               lookup_table_init_scheme scheme) {
     // preprocessor automata -- Validate the input params
-    if (NULL == hashmap || NULL == hashmap->operations
-            || NULL == hashmap->operations->insert) {
+    if (NULL == hashmap) {
         return EUNDEFINEDBUFFER;
     }
 
@@ -63,7 +63,7 @@ status_code lookup_table_init(map *hashmap,
         };
 
         // insert map element
-        __code = hashmap->operations->insert(hashmap, &_m_e);
+        __code = map_insert(hashmap, &_m_e);
 
         if (PASS != __code && EBUFFER_EXISTS != __code) {
             return __code;

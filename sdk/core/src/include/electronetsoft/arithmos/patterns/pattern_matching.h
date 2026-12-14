@@ -15,10 +15,10 @@
 extern "C" {
 #endif
 
-status_code find_brute(text, text, text_substring *);
-status_code find_boyer_moore(text, text, text_substring *);
-status_code find_kmp(text, text, text_substring *);
-status_code find_sigma_locator(text, text, text_substring *);
+status_code find_brute(text, text, text_string *);
+status_code find_boyer_moore(text, text, text_string *);
+status_code find_kmp(text, text, text_string *);
+status_code find_sigma_locator(text, text, text_string *);
 
 #ifdef __cplusplus
 };
