@@ -45,6 +45,23 @@
             "command": "valgrind --tool=memcheck --leak-check=full --show-leak-kinds=all --track-origins=yes --track-fds=all --verbose --num-callers=40 --error-exitcode=1 ./sdk/examples/cmake-build/linux/x86-64/hello_lists.elf"
         },
         {
+            "name": "Test hello_customizable_list",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "./helper-scripts/ci-cd/test-electrostatic.sh misc/hello_customizable_list.c hello_customizable_list"
+        },
+        {
+            "name": "DEBUG hello_customizable_list",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/sdk/examples/cmake-build/linux/x86-64/hello_customizable_list.elf",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb"
+        },
+        {
             "name": "Test hello_hashmaps",
             "type": "node-terminal",
             "request": "launch",

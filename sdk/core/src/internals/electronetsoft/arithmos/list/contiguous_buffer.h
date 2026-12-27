@@ -19,6 +19,9 @@ status_code contiguous_buffer_iterator(list *buffer,
 status_code contiguous_buffer_insert(list *buffer,
                                  list_element *element,
                                  uint64_t index);
+status_code contiguous_buffer_insert_push(list *buffer,
+                                         list_element *element, 
+                                         uint64_t index);
 status_code contiguous_buffer_insert_overwrite(list *buffer,
                                            list_element *element,
                                            uint64_t index);

@@ -97,6 +97,7 @@ status_code list_iterator(list *, iterator_info,
         status_code (*callback)(list *, iterator_info, list_element *));
 status_code list_add(list *, list_element *);
 status_code list_insert(list *, list_element *, uint64_t);
+status_code list_insert_push(list *, list_element *, uint64_t);
 status_code list_insert_overwrite(list *, list_element *, uint64_t);
 status_code list_get(list *, uint64_t, list_element *);
 status_code list_index_of(list *, list_element *, uint64_t *);
