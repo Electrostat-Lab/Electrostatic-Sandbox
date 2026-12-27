@@ -11,7 +11,8 @@ status_code list_stretch_capacity(list *buffer, void *caller) {
 
     if (caller != &list_add && 
             caller != &list_insert &&
-                caller != &list_insert_overwrite) {
+                caller != &list_insert_overwrite &&
+                    caller != &list_insert_push) {
         return EINCOMPATTYPE;
     }
     if (0 == buffer->capacity || buffer->capacity < buffer->position) {
