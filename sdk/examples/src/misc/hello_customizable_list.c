@@ -154,7 +154,7 @@ int main(void)
     list_element newMid_element = {0};
     newMid_element.data = newMid_int;
 
-    S_CODE = list_insert_overwrite(myList, &newMid_element, newMid_int_insertionIndex);
+    S_CODE = list_insert_push(myList, &newMid_element, newMid_int_insertionIndex);
     if (PASS != S_CODE)
     {
         printf("ERROR: Could not insert an item\n");
